@@ -1,0 +1,3208 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>저항의 직렬연결 · 병렬연결 가상실험실</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #475569;
+      --primary: #2563eb;
+      --primary-dark: #1d4ed8;
+      --accent: #f59e0b;
+      --success: #16a34a;
+      --danger: #dc2626;
+      --border: #e2e8f0;
+      --shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.08);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Malgun Gothic', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    .hidden { display: none !important; }
+
+    /* ==================== LOGIN VIEW ==================== */
+    #login-view {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 55%, #0ea5e9 100%);
+    }
+
+    .login-card {
+      background: var(--card);
+      width: 100%;
+      max-width: 440px;
+      border-radius: 20px;
+      padding: 36px 32px;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+    }
+
+    .badge-unit {
+      display: inline-block;
+      background: #dbeafe;
+      color: var(--primary-dark);
+      font-weight: 700;
+      font-size: 0.82rem;
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+
+    .login-card h1 {
+      font-size: 1.55rem;
+      font-weight: 800;
+      margin-bottom: 6px;
+      letter-spacing: -0.02em;
+    }
+
+    .login-card p.desc {
+      color: var(--muted);
+      font-size: 0.92rem;
+      margin-bottom: 24px;
+    }
+
+    .form-group { margin-bottom: 16px; }
+    .form-group label {
+      display: block;
+      font-weight: 700;
+      font-size: 0.9rem;
+      margin-bottom: 6px;
+    }
+
+    .form-control {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      font-size: 1rem;
+      background: #f8fafc;
+      transition: border-color 0.2s;
+    }
+    .form-control:focus {
+      outline: none;
+      border-color: var(--primary);
+      background: #fff;
+    }
+
+    .btn-primary {
+      width: 100%;
+      padding: 13px 18px;
+      border: none;
+      border-radius: 12px;
+      background: var(--primary);
+      color: #fff;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.1s;
+    }
+    .btn-primary:hover { background: var(--primary-dark); }
+    .btn-primary:disabled {
+      background: #94a3b8;
+      cursor: not-allowed;
+    }
+
+    .login-footer-links {
+      margin-top: 22px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .btn-ghost {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-ghost:hover {
+      background: #f1f5f9;
+      color: var(--text);
+    }
+
+    /* ==================== TOP HEADER & STEP NAV ==================== */
+    header.app-header {
+      background: #fff;
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+    }
+
+    .header-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 12px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .brand-title h2 {
+      font-size: 1.12rem;
+      font-weight: 800;
+    }
+
+    .user-pill {
+      background: #eff6ff;
+      color: var(--primary-dark);
+      border: 1px solid #bfdbfe;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+
+    .admin-pill {
+      background: #fef3c7;
+      color: #b45309;
+      border: 1px solid #fde68a;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .step-nav {
+      background: #f8fafc;
+      border-top: 1px solid var(--border);
+      padding: 8px 20px;
+      overflow-x: auto;
+    }
+
+    .step-nav-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      gap: 8px;
+    }
+
+    .step-tab {
+      flex: 1;
+      min-width: 150px;
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: #fff;
+      color: var(--muted);
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all 0.2s;
+    }
+    .step-tab.active {
+      border-color: var(--primary);
+      background: #eff6ff;
+      color: var(--primary-dark);
+    }
+    .step-tab.done {
+      border-color: #bbf7d0;
+      background: #f0fdf4;
+      color: #15803d;
+    }
+    .step-tab:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      background: #f1f5f9;
+    }
+
+    /* ==================== MAIN CONTAINER ==================== */
+    main.container {
+      max-width: 1120px;
+      margin: 24px auto 60px;
+      padding: 0 20px;
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: 18px;
+      padding: 28px;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+      margin-bottom: 20px;
+    }
+
+    .card-title {
+      font-size: 1.28rem;
+      font-weight: 800;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .card-sub {
+      color: var(--muted);
+      font-size: 0.95rem;
+      margin-bottom: 20px;
+    }
+
+    .btn-next-row {
+      margin-top: 24px;
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    /* ==================== STEP 1: CARTOON & POLL ==================== */
+    .cartoon-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 16px;
+      margin-bottom: 22px;
+    }
+
+    .cartoon-panel {
+      border: 2px solid #cbd5e1;
+      border-radius: 14px;
+      background: #fffbeb;
+      padding: 16px;
+      position: relative;
+    }
+
+    .panel-num {
+      position: absolute;
+      top: 10px;
+      left: 12px;
+      background: #0f172a;
+      color: #fff;
+      font-size: 0.78rem;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 6px;
+    }
+
+    .speech-bubble {
+      background: #fff;
+      border: 1.5px solid #94a3b8;
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      margin-top: 10px;
+    }
+
+    .vote-options {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-top: 14px;
+    }
+
+    .vote-btn {
+      padding: 16px;
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      background: #f8fafc;
+      font-size: 0.98rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.2s;
+    }
+    .vote-btn:hover { border-color: var(--primary); background: #eff6ff; }
+    .vote-btn.selected {
+      border-color: var(--primary);
+      background: #dbeafe;
+      color: var(--primary-dark);
+    }
+
+    .feedback-box {
+      margin-top: 16px;
+      padding: 16px 18px;
+      border-radius: 12px;
+      background: #f0fdf4;
+      border: 1.5px solid #86efac;
+      color: #14532d;
+      font-size: 0.95rem;
+    }
+
+    /* ==================== STEP 2: CONCEPT EXPLANATION ==================== */
+    .concept-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 16px;
+      margin-bottom: 22px;
+    }
+
+    .concept-panel {
+      border: 1.5px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      background: #f8fafc;
+    }
+    .concept-panel.ref-panel {
+      background: #fffbeb;
+      border-color: #fde68a;
+    }
+
+    .concept-panel h3 {
+      font-size: 1.06rem;
+      color: var(--primary-dark);
+      margin-bottom: 12px;
+    }
+    .concept-panel.ref-panel h3 {
+      color: #b45309;
+    }
+
+    .concept-list {
+      padding-left: 18px;
+      font-size: 0.91rem;
+      color: #1e293b;
+    }
+    .concept-list li { margin-bottom: 8px; }
+
+    .compare-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 12px;
+      font-size: 0.93rem;
+      background: #fff;
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    .compare-table th, .compare-table td {
+      border: 1px solid #cbd5e1;
+      padding: 12px 14px;
+      text-align: center;
+      line-height: 1.65;
+    }
+    .compare-table th {
+      background: #1e3a8a;
+      color: #fff;
+      font-weight: 700;
+    }
+    .compare-table tr:nth-child(even) td { background: #f8fafc; }
+
+    .table-subnote {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--primary-dark);
+      margin-top: 2px;
+    }
+
+    .table-cloze-banner {
+      background: #eff6ff;
+      border: 1.5px solid #93c5fd;
+      border-radius: 12px;
+      padding: 12px 16px;
+      margin-top: 18px;
+      font-size: 0.93rem;
+      color: #1e3a8a;
+      font-weight: 700;
+    }
+
+    select.table-select {
+      width: 100%;
+      max-width: 260px;
+      padding: 7px 10px;
+      border-radius: 8px;
+      border: 2px solid var(--primary);
+      background: #fff;
+      font-weight: 800;
+      font-size: 0.9rem;
+      color: var(--primary-dark);
+      cursor: pointer;
+    }
+    select.table-select.correct-cell {
+      border-color: var(--success);
+      background: #f0fdf4;
+      color: #15803d;
+    }
+
+    /* ==================== STEP 3: VIRTUAL LAB ==================== */
+    .lab-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: space-between;
+      align-items: center;
+      background: #f8fafc;
+      padding: 14px 16px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      margin-bottom: 16px;
+    }
+
+    .mode-btns, .tool-btns {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .pill-toggle {
+      padding: 9px 15px;
+      border-radius: 10px;
+      border: 1.5px solid #cbd5e1;
+      background: #fff;
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .pill-toggle.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    .bulb-count-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #eff6ff;
+      border: 1.5px solid #93c5fd;
+      padding: 4px 10px;
+      border-radius: 10px;
+    }
+    .btn-count {
+      padding: 5px 10px;
+      border-radius: 7px;
+      border: 1px solid #bfdbfe;
+      background: #fff;
+      color: var(--primary-dark);
+      font-weight: 800;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+    .btn-count:hover:not(:disabled) {
+      background: var(--primary);
+      color: #fff;
+    }
+    .btn-count:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .canvas-wrap {
+      width: 100%;
+      background: #0f172a;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 2px solid #1e293b;
+    }
+    canvas#labCanvas {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .lab-readout {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+      margin-top: 14px;
+    }
+    .readout-item {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+    }
+    .readout-item .lbl { font-size: 0.82rem; color: var(--muted); font-weight: 700; }
+    .readout-item .val { font-size: 1.05rem; font-weight: 800; color: var(--primary-dark); margin-top: 2px; }
+
+    .mission-box {
+      margin-top: 18px;
+      background: #fffbeb;
+      border: 1.5px solid #fcd34d;
+      border-radius: 14px;
+      padding: 16px 18px;
+    }
+    .mission-box h4 {
+      font-size: 0.98rem;
+      color: #92400e;
+      margin-bottom: 10px;
+    }
+    .mission-list { list-style: none; }
+    .mission-list li {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.92rem;
+      margin-bottom: 6px;
+    }
+    .mission-check {
+      width: 20px;
+      height: 20px;
+      border-radius: 6px;
+      border: 1.5px solid #d97706;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.78rem;
+      font-weight: 900;
+      background: #fff;
+      color: transparent;
+      flex-shrink: 0;
+    }
+    .mission-check.done {
+      background: var(--success);
+      border-color: var(--success);
+      color: #fff;
+    }
+
+    .multitap-box {
+      margin-top: 16px;
+      background: #f8fafc;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 14px;
+      padding: 16px;
+    }
+
+    /* ==================== STEP 4: QUIZ ==================== */
+    .quiz-item {
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      margin-bottom: 16px;
+      background: #f8fafc;
+    }
+    .quiz-q {
+      font-weight: 800;
+      font-size: 1rem;
+      margin-bottom: 12px;
+    }
+    .quiz-opts { display: grid; gap: 8px; }
+    .quiz-opt {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: #fff;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 14px;
+      cursor: pointer;
+      font-size: 0.93rem;
+    }
+    .quiz-opt:hover { border-color: var(--primary); }
+    .quiz-explain {
+      margin-top: 10px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      line-height: 1.55;
+    }
+    .quiz-explain.correct { background: #dcfce7; color: #14532d; border: 1px solid #86efac; }
+    .quiz-explain.wrong { background: #fff7ed; color: #9a3412; border: 1px solid #fdba74; }
+
+    /* ==================== STEP 5: CLOZE & QUESTION ==================== */
+    .cloze-paragraph {
+      background: #f8fafc;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 14px;
+      padding: 20px;
+      font-size: 1rem;
+      line-height: 2.15;
+      margin-bottom: 20px;
+    }
+    select.cloze-select {
+      padding: 4px 10px;
+      border-radius: 8px;
+      border: 1.5px solid var(--primary);
+      background: #fff;
+      font-weight: 700;
+      font-size: 0.95rem;
+      color: var(--primary-dark);
+    }
+
+    .question-box {
+      background: #eff6ff;
+      border: 1.5px solid #93c5fd;
+      border-radius: 14px;
+      padding: 18px;
+      margin-bottom: 20px;
+    }
+    .question-box label {
+      display: block;
+      font-weight: 800;
+      color: #1e3a8a;
+      margin-bottom: 6px;
+    }
+    .question-box textarea {
+      width: 100%;
+      min-height: 92px;
+      border: 1.5px solid #bfdbfe;
+      border-radius: 10px;
+      padding: 12px;
+      font-size: 0.95rem;
+      margin-top: 8px;
+      resize: vertical;
+    }
+
+    /* ==================== FULL-PAGE TEACHER DASHBOARD ==================== */
+    #dashboard-view {
+      min-height: 100vh;
+      background: #f1f5f9;
+      padding-bottom: 60px;
+    }
+    .dash-top-bar {
+      background: #0f172a;
+      color: #fff;
+      padding: 16px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    .dash-top-bar h2 {
+      font-size: 1.2rem;
+      font-weight: 800;
+    }
+    .dash-pill-tag {
+      background: #1e3a8a;
+      color: #93c5fd;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+      margin-bottom: 4px;
+      display: inline-block;
+    }
+    .dash-top-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .dash-container {
+      max-width: 1280px;
+      margin: 22px auto;
+      padding: 0 20px;
+    }
+
+    .stat-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+    .stat-card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px 20px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    }
+    .stat-card .s-lbl { font-size: 0.84rem; color: var(--muted); font-weight: 700; }
+    .stat-card .s-val { font-size: 1.7rem; font-weight: 800; color: var(--text); margin-top: 4px; }
+    .stat-card .s-val.green { color: var(--success); font-size: 1.25rem; margin-top: 10px; }
+
+    .dash-panel {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px 20px;
+      margin-bottom: 16px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    }
+
+    .dash-filter-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    .dash-filter-left {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .missing-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .missing-inputs {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .missing-badge-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .miss-num {
+      background: #fee2e2;
+      color: #b91c1c;
+      border: 1px solid #fca5a5;
+      font-weight: 700;
+      font-size: 0.84rem;
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+
+    .analysis-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+      margin-top: 12px;
+    }
+    .item-stat-card {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      background: #f8fafc;
+    }
+    .item-stat-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 800;
+      font-size: 0.94rem;
+      margin-bottom: 6px;
+    }
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 8px;
+    }
+    .progress-fill {
+      height: 100%;
+      background: var(--success);
+      border-radius: 999px;
+    }
+    .item-stat-sub {
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background: #fff;
+    }
+    table.dash-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+      min-width: 900px;
+    }
+    table.dash-table th, table.dash-table td {
+      padding: 12px 12px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+    }
+    table.dash-table th {
+      background: #f8fafc;
+      font-weight: 800;
+      color: #334155;
+      white-space: nowrap;
+    }
+
+    .badge-pass {
+      background: #dcfce7;
+      color: #15803d;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      white-space: nowrap;
+    }
+    .badge-bonus-blue {
+      background: #dbeafe;
+      color: #1d4ed8;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      white-space: nowrap;
+    }
+    .badge-bonus-amber {
+      background: #fef3c7;
+      color: #b45309;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      white-space: nowrap;
+    }
+    .badge-bonus-gray {
+      background: #f1f5f9;
+      color: #64748b;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      white-space: nowrap;
+    }
+
+    /* ==================== BUTTON UTILITIES & MODALS ==================== */
+    .btn-sm {
+      padding: 8px 13px;
+      border-radius: 10px;
+      border: 1px solid #cbd5e1;
+      background: #f1f5f9;
+      color: var(--text);
+      font-weight: 700;
+      font-size: 0.84rem;
+      cursor: pointer;
+    }
+    .btn-sm:hover { background: #e2e8f0; }
+
+    .btn-teal {
+      padding: 8px 14px;
+      border-radius: 10px;
+      border: none;
+      background: #0d9488;
+      color: #fff;
+      font-weight: 700;
+      font-size: 0.84rem;
+      cursor: pointer;
+    }
+    .btn-blue {
+      padding: 8px 14px;
+      border-radius: 10px;
+      border: none;
+      background: #2563eb;
+      color: #fff;
+      font-weight: 700;
+      font-size: 0.84rem;
+      cursor: pointer;
+    }
+    .btn-danger-soft {
+      padding: 8px 13px;
+      border-radius: 10px;
+      border: 1px solid #fca5a5;
+      background: #fee2e2;
+      color: #b91c1c;
+      font-weight: 700;
+      font-size: 0.84rem;
+      cursor: pointer;
+    }
+    .btn-danger-solid {
+      padding: 8px 14px;
+      border-radius: 10px;
+      border: none;
+      background: #dc2626;
+      color: #fff;
+      font-weight: 700;
+      font-size: 0.84rem;
+      cursor: pointer;
+    }
+    .btn-del-row {
+      padding: 5px 10px;
+      border-radius: 8px;
+      border: 1px solid #fecaca;
+      background: #fef2f2;
+      color: #dc2626;
+      font-weight: 700;
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+    .btn-del-row:hover {
+      background: #dc2626;
+      color: #fff;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.65);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 100;
+      overflow-y: auto;
+    }
+    .modal-card {
+      background: #fff;
+      border-radius: 18px;
+      width: 100%;
+      max-width: 400px;
+      padding: 26px;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.35);
+      max-height: 92vh;
+      overflow-y: auto;
+    }
+    .modal-card.wide {
+      max-width: 680px;
+    }
+
+    @media (max-width: 640px) {
+      .vote-options { grid-template-columns: 1fr; }
+      .card { padding: 20px 16px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ==================== 1. LOGIN VIEW ==================== -->
+<section id="login-view">
+  <div class="login-card">
+    <span class="badge-unit">중2 과학 · Ⅵ. 전기와 자기</span>
+    <h1>저항의 직렬연결 · 병렬연결</h1>
+    <p class="desc">멀티탭과 전구 회로를 비교하며 직렬·병렬연결의 특징을 직접 실험해 봅시다.</p>
+
+    <div class="form-group">
+      <label for="login-ban">학반 선택</label>
+      <select id="login-ban" class="form-control">
+        <option value="">-- 반을 선택하세요 --</option>
+        <option value="1반">1반</option>
+        <option value="2반">2반</option>
+        <option value="3반">3반</option>
+        <option value="4반">4반</option>
+        <option value="5반">5반</option>
+        <option value="6반">6반</option>
+        <option value="7반">7반</option>
+        <option value="8반">8반</option>
+        <option value="9반">9반</option>
+        <option value="10반">10반</option>
+        <option value="11반">11반</option>
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label for="login-bunho">번호 입력</label>
+      <input type="number" id="login-bunho" class="form-control" min="1" max="45" placeholder="예: 15" />
+    </div>
+
+    <button type="button" id="btn-start-student" class="btn-primary">학습 시작하기</button>
+
+    <div class="login-footer-links">
+      <button type="button" class="btn-ghost" onclick="openPinModal('admin')">관리자 모드</button>
+      <button type="button" class="btn-ghost" onclick="openPinModal('dashboard')">교사용 대시보드</button>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== 2. STUDENT APP VIEW ==================== -->
+<section id="app-view" class="hidden">
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand-title">
+        <h2>저항의 직렬연결 · 병렬연결 가상실험실</h2>
+        <span id="user-badge" class="user-pill"></span>
+        <span id="admin-badge" class="admin-pill hidden">관리자 미리보기 모드</span>
+      </div>
+      <div class="header-actions">
+        <button type="button" class="btn-sm" onclick="openPinModal('dashboard')">교사용 대시보드</button>
+        <button type="button" class="btn-sm" onclick="logoutToLogin()">처음 화면</button>
+      </div>
+    </div>
+
+    <nav class="step-nav" aria-label="학습 단계">
+      <div class="step-nav-inner">
+        <button type="button" class="step-tab active" data-step="1" onclick="goStep(1)">1단계 · 동기유발</button>
+        <button type="button" class="step-tab" data-step="2" disabled onclick="goStep(2)">2단계 · 핵심개념</button>
+        <button type="button" class="step-tab" data-step="3" disabled onclick="goStep(3)">3단계 · 가상실험</button>
+        <button type="button" class="step-tab" data-step="4" disabled onclick="goStep(4)">4단계 · 형성평가</button>
+        <button type="button" class="step-tab" data-step="5" disabled onclick="goStep(5)">5단계 · 핵심정리</button>
+      </div>
+    </nav>
+  </header>
+
+  <main class="container">
+    <!-- STEP 1: 동기유발 -->
+    <div id="step-1" class="step-section">
+      <div class="card">
+        <h3 class="card-title">1단계. 동기유발: 3구 멀티탭에서 한 자리의 연결이 끊어진다면?</h3>
+        <p class="card-sub">집에서 TV, 선풍기, 스탠드를 3구 멀티탭에 동시에 꽂아 쓰고 있습니다. 아래 상황을 보고 내 생각을 골라 보세요.</p>
+
+        <div class="cartoon-grid">
+          <div class="cartoon-panel">
+            <span class="panel-num">상황 1</span>
+            <svg viewBox="0 0 320 132" style="width:100%; height:128px; margin-top:16px;">
+              <rect x="14" y="34" width="292" height="54" rx="14" fill="#e2e8f0" stroke="#64748b" stroke-width="2"/>
+              <circle cx="58" cy="61" r="15" fill="#fff" stroke="#334155" stroke-width="2"/>
+              <circle cx="160" cy="61" r="15" fill="#fff" stroke="#334155" stroke-width="2"/>
+              <circle cx="262" cy="61" r="15" fill="#fff" stroke="#334155" stroke-width="2"/>
+              <circle cx="58" cy="61" r="5.5" fill="#22c55e"/>
+              <circle cx="160" cy="61" r="5.5" fill="#22c55e"/>
+              <circle cx="262" cy="61" r="5.5" fill="#22c55e"/>
+              <text x="58" y="108" text-anchor="middle" font-size="11.5" font-weight="bold" fill="#1e293b">1번: TV ON</text>
+              <text x="160" y="108" text-anchor="middle" font-size="11.5" font-weight="bold" fill="#1e293b">2번: 선풍기 ON</text>
+              <text x="262" y="108" text-anchor="middle" font-size="11.5" font-weight="bold" fill="#1e293b">3번: 스탠드 ON</text>
+            </svg>
+            <div class="speech-bubble">"세 기기를 모두 켰더니 전부 정상적으로 잘 작동하네!"</div>
+          </div>
+
+          <div class="cartoon-panel">
+            <span class="panel-num">상황 2</span>
+            <svg viewBox="0 0 320 132" style="width:100%; height:128px; margin-top:16px;">
+              <rect x="14" y="34" width="292" height="54" rx="14" fill="#e2e8f0" stroke="#64748b" stroke-width="2"/>
+              <circle cx="58" cy="61" r="15" fill="#fee2e2" stroke="#dc2626" stroke-width="2"/>
+              <line x1="50" y1="53" x2="66" y2="69" stroke="#dc2626" stroke-width="3"/>
+              <line x1="66" y1="53" x2="50" y2="69" stroke="#dc2626" stroke-width="3"/>
+              <circle cx="160" cy="61" r="15" fill="#fff" stroke="#334155" stroke-width="2"/>
+              <circle cx="262" cy="61" r="15" fill="#fff" stroke="#334155" stroke-width="2"/>
+              <text x="58" y="108" text-anchor="middle" font-size="11.5" font-weight="bold" fill="#dc2626">1번: 플러그 뽑힘!</text>
+              <text x="160" y="108" text-anchor="middle" font-size="11.5" font-weight="bold" fill="#1e293b">2번: 선풍기(?)</text>
+              <text x="262" y="108" text-anchor="middle" font-size="11.5" font-weight="bold" fill="#1e293b">3번: 스탠드(?)</text>
+            </svg>
+            <div class="speech-bubble">"어! 1번 TV 플러그를 뽑거나 TV 전원을 끄면 2번과 3번은 어떻게 될까?"</div>
+          </div>
+        </div>
+
+        <h4 style="font-size:1.02rem; margin-bottom:6px;">질문: 1번 자리의 연결을 끊었을 때, 2번(선풍기)과 3번(스탠드)의 작동 모습으로 옳은 것은?</h4>
+        <div class="vote-options">
+          <button type="button" class="vote-btn" onclick="selectMotivation(1, this)">
+            ① 한 줄로 이어져 있으므로 1번이 끊기면 2번과 3번도 모두 꺼진다.
+          </button>
+          <button type="button" class="vote-btn" onclick="selectMotivation(2, this)">
+            ② 각 자리가 독립된 길로 연결되어 있어 2번과 3번은 계속 정상 작동한다.
+          </button>
+        </div>
+
+        <div id="motivation-feedback" class="feedback-box hidden"></div>
+
+        <div class="btn-next-row">
+          <button type="button" id="btn-to-step2" class="btn-primary" style="width:auto;" disabled onclick="goStep(2)">2단계: 핵심개념 알아보기 →</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- STEP 2: 핵심개념 설명 & 표 빈칸 검증 게이트 -->
+    <div id="step-2" class="step-section hidden">
+      <div class="card">
+        <h3 class="card-title">2단계. 핵심개념: 기준 회로(전구 1개)와 직렬·병렬연결 비교하기</h3>
+        <p class="card-sub">먼저 <strong>전구 1개만 연결한 기준 회로</strong>를 확인한 뒤, 전구 2개를 <strong>직렬연결</strong> 또는 <strong>병렬연결</strong>했을 때의 변화를 비교해 보세요.</p>
+
+        <div class="concept-grid">
+          <!-- 0. 기준 회로(전구 1개) SVG -->
+          <div class="concept-panel ref-panel">
+            <h3>0. 기준 회로: 전구 1개 연결 (밝기 100%)</h3>
+            <svg viewBox="0 0 340 245" style="width:100%; background:#fff; border-radius:12px; border:1px solid #cbd5e1; margin-bottom:12px;">
+              <defs>
+                <marker id="arrowRed0" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#b91c1c"/>
+                </marker>
+                <marker id="arrowBlue0" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#1d4ed8"/>
+                </marker>
+              </defs>
+
+              <rect x="115" y="22" width="9" height="16" rx="2" fill="#dc2626"/>
+              <rect x="124" y="15" width="28" height="30" rx="3" fill="#ef4444"/>
+              <text x="138" y="35" text-anchor="middle" fill="#fff" font-size="13" font-weight="bold">+</text>
+              <rect x="152" y="15" width="54" height="30" rx="3" fill="#1e293b"/>
+              <text x="182" y="35" text-anchor="middle" fill="#fff" font-size="14" font-weight="bold">-</text>
+
+              <polyline points="115,30 42,30 42,172 150,172" stroke="#ef4444" stroke-width="4.5" fill="none"/>
+              <polyline points="190,172 298,172 298,30 206,30" stroke="#2563eb" stroke-width="4.5" fill="none"/>
+
+              <line x1="44" y1="84" x2="296" y2="84" stroke="#7c3aed" stroke-width="2" stroke-dasharray="5,4"/>
+              <circle cx="44" cy="84" r="4" fill="#ef4444"/>
+              <circle cx="296" cy="84" r="4" fill="#2563eb"/>
+              <rect x="102" y="72" width="136" height="24" rx="12" fill="#f3e8ff" stroke="#7c3aed" stroke-width="1.5"/>
+              <text x="170" y="88" text-anchor="middle" font-size="11" font-weight="bold" fill="#581c87">전체 전압 = 3 V</text>
+
+              <line x1="94" y1="30" x2="64" y2="30" stroke="#b91c1c" stroke-width="2.5" marker-end="url(#arrowRed0)"/>
+              <line x1="298" y1="136" x2="298" y2="104" stroke="#1d4ed8" stroke-width="2.5" marker-end="url(#arrowBlue0)"/>
+              <rect x="44" y="8" width="66" height="16" rx="8" fill="#fee2e2" stroke="#dc2626"/>
+              <text x="77" y="19.5" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#b91c1c">전체 1 A</text>
+
+              <rect x="230" y="8" width="66" height="16" rx="8" fill="#dbeafe" stroke="#2563eb"/>
+              <text x="263" y="19.5" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#1d4ed8">전체 1 A</text>
+
+              <line x1="100" y1="172" x2="136" y2="172" stroke="#b91c1c" stroke-width="2" marker-end="url(#arrowRed0)"/>
+              <rect x="96" y="148" width="42" height="16" rx="8" fill="#fee2e2" stroke="#dc2626"/>
+              <text x="117" y="159.5" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#b91c1c">1 A</text>
+
+              <circle cx="170" cy="172" r="24" fill="#fef08a" opacity="0.7"/>
+              <circle cx="170" cy="172" r="19" fill="#fde047" stroke="#f59e0b" stroke-width="3"/>
+              <text x="170" y="176" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#78350f">기준전구</text>
+
+              <rect x="130" y="204" width="80" height="22" rx="6" fill="#7c3aed"/>
+              <text x="170" y="219" text-anchor="middle" fill="#fff" font-size="10.5" font-weight="bold">3 V · 1 A</text>
+            </svg>
+            <ul class="concept-list">
+              <li><strong>기준 전체 저항 &amp; 전류:</strong> 3 V 건전지에 전구 1개만 연결했을 때 흐르는 <strong>전체 전류 1 A</strong>를 비교 기준으로 삼습니다.</li>
+              <li><strong>기준 전구에 흐르는 전류:</strong> 전구가 1개뿐이므로 전체 전류 <strong>1 A</strong>가 그대로 전구에 흐릅니다.</li>
+              <li><strong>기준 전압:</strong> 전구 양끝에 건전지 전압 <strong>3 V</strong>가 온전히 걸립니다.</li>
+              <li><strong>기준 밝기:</strong> 이때 전구의 밝기를 <strong>100%(기준 밝기)</strong>로 설정하여 아래 직렬·병렬연결과 비교합니다.</li>
+            </ul>
+          </div>
+
+          <!-- 1. 직렬연결 SVG -->
+          <div class="concept-panel">
+            <h3>1. 저항(전구)의 직렬연결 — 외길로 이어지기</h3>
+            <svg viewBox="0 0 340 245" style="width:100%; background:#fff; border-radius:12px; border:1px solid #cbd5e1; margin-bottom:12px;">
+              <defs>
+                <marker id="arrowRedS" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#b91c1c"/>
+                </marker>
+                <marker id="arrowBlueS" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#1d4ed8"/>
+                </marker>
+              </defs>
+
+              <rect x="115" y="22" width="9" height="16" rx="2" fill="#dc2626"/>
+              <rect x="124" y="15" width="28" height="30" rx="3" fill="#ef4444"/>
+              <text x="138" y="35" text-anchor="middle" fill="#fff" font-size="13" font-weight="bold">+</text>
+              <rect x="152" y="15" width="54" height="30" rx="3" fill="#1e293b"/>
+              <text x="182" y="35" text-anchor="middle" fill="#fff" font-size="14" font-weight="bold">-</text>
+
+              <polyline points="115,30 42,30 42,172 96,172" stroke="#ef4444" stroke-width="4.5" fill="none"/>
+              <line x1="136" y1="172" x2="204" y2="172" stroke="#334155" stroke-width="3.5"/>
+              <polyline points="244,172 298,172 298,30 206,30" stroke="#2563eb" stroke-width="4.5" fill="none"/>
+
+              <line x1="44" y1="84" x2="296" y2="84" stroke="#7c3aed" stroke-width="2" stroke-dasharray="5,4"/>
+              <circle cx="44" cy="84" r="4" fill="#ef4444"/>
+              <circle cx="296" cy="84" r="4" fill="#2563eb"/>
+              <rect x="102" y="72" width="136" height="24" rx="12" fill="#f3e8ff" stroke="#7c3aed" stroke-width="1.5"/>
+              <text x="170" y="88" text-anchor="middle" font-size="11" font-weight="bold" fill="#581c87">전체 전압 = 3 V</text>
+
+              <line x1="94" y1="30" x2="64" y2="30" stroke="#b91c1c" stroke-width="2.5" marker-end="url(#arrowRedS)"/>
+              <line x1="298" y1="136" x2="298" y2="104" stroke="#1d4ed8" stroke-width="2.5" marker-end="url(#arrowBlueS)"/>
+              <rect x="44" y="8" width="66" height="16" rx="8" fill="#fee2e2" stroke="#fca5a5"/>
+              <text x="77" y="19.5" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#b91c1c">전체 0.5 A</text>
+
+              <rect x="230" y="8" width="66" height="16" rx="8" fill="#dbeafe" stroke="#93c5fd"/>
+              <text x="263" y="19.5" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#1d4ed8">전체 0.5 A</text>
+
+              <!-- 각 전구에 흐르는 전류 표시 (병렬연결 그림과 동일한 형태) -->
+              <line x1="56" y1="172" x2="86" y2="172" stroke="#b91c1c" stroke-width="2" marker-end="url(#arrowRedS)"/>
+              <rect x="49" y="148" width="44" height="16" rx="8" fill="#fee2e2" stroke="#dc2626"/>
+              <text x="71" y="159.5" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#b91c1c">0.5 A</text>
+
+              <line x1="152" y1="172" x2="188" y2="172" stroke="#b91c1c" stroke-width="2" marker-end="url(#arrowRedS)"/>
+              <rect x="148" y="148" width="44" height="16" rx="8" fill="#fee2e2" stroke="#dc2626"/>
+              <text x="170" y="159.5" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#b91c1c">0.5 A</text>
+
+              <rect x="92" y="144" width="156" height="56" rx="12" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.5" stroke-dasharray="4,3"/>
+
+              <circle cx="116" cy="172" r="19" fill="#fef3c7" stroke="#d97706" stroke-width="2.5"/>
+              <text x="116" y="176" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#92400e">전구 A</text>
+
+              <circle cx="224" cy="172" r="19" fill="#fef3c7" stroke="#d97706" stroke-width="2.5"/>
+              <text x="224" y="176" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#92400e">전구 B</text>
+
+              <rect x="88" y="206" width="56" height="20" rx="6" fill="#7c3aed"/>
+              <text x="116" y="220" text-anchor="middle" fill="#fff" font-size="10.5" font-weight="bold">1.5 V</text>
+
+              <text x="170" y="220" text-anchor="middle" fill="#581c87" font-size="13" font-weight="bold">+</text>
+
+              <rect x="196" y="206" width="56" height="20" rx="6" fill="#7c3aed"/>
+              <text x="224" y="220" text-anchor="middle" fill="#fff" font-size="10.5" font-weight="bold">1.5 V</text>
+            </svg>
+            <ul class="concept-list">
+              <li><strong>전체 저항과 전체 전류:</strong> 전구를 한 줄로 이으면 좁은 통로가 길어져 <strong>전체 저항이 커지므로</strong>(2배), 전체 전류가 작아집니다(1/2배인 <strong>0.5 A</strong>).</li>
+              <li><strong>각 전구에 흐르는 전류:</strong> 길이 하나뿐인 외길이므로 각 전구에도 <strong>전체 전류와 같은 세기(0.5 A)</strong>가 흘러, 전구 1개일 때(1 A)보다 <strong>작아집니다.</strong></li>
+              <li><strong>전압 (나누어 가짐):</strong> 두 전구가 전체 전압 <strong>3 V</strong>를 반씩(<strong>1.5 V + 1.5 V</strong>) 나누어 갖습니다.</li>
+              <li><strong>전구 밝기:</strong> 전압과 전류가 모두 1/2배로 줄어 기준보다 훨씬 <strong>어두워집니다(밝기 1/4).</strong></li>
+              <li><strong>연결 끊김:</strong> 한 전구가 끊어지면 길이 막혀 <strong>나머지 전구도 모두 꺼집니다.</strong></li>
+            </ul>
+          </div>
+
+          <!-- 2. 병렬연결 SVG -->
+          <div class="concept-panel">
+            <h3>2. 저항(전구)의 병렬연결 — 각자 3 V 통째로 받기</h3>
+            <svg viewBox="0 0 340 245" style="width:100%; background:#fff; border-radius:12px; border:1px solid #cbd5e1; margin-bottom:12px;">
+              <defs>
+                <marker id="arrowRedP" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#b91c1c"/>
+                </marker>
+                <marker id="arrowBlueP" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#1d4ed8"/>
+                </marker>
+              </defs>
+
+              <rect x="115" y="22" width="9" height="16" rx="2" fill="#dc2626"/>
+              <rect x="124" y="15" width="28" height="30" rx="3" fill="#ef4444"/>
+              <text x="138" y="35" text-anchor="middle" fill="#fff" font-size="13" font-weight="bold">+</text>
+              <rect x="152" y="15" width="54" height="30" rx="3" fill="#1e293b"/>
+              <text x="182" y="35" text-anchor="middle" fill="#fff" font-size="14" font-weight="bold">-</text>
+
+              <polyline points="115,30 42,30 42,172 78,172" stroke="#ef4444" stroke-width="4.5" fill="none"/>
+              <polyline points="78,172 78,134 150,134" stroke="#ef4444" stroke-width="3.5" fill="none"/>
+              <polyline points="78,172 78,210 150,210" stroke="#ef4444" stroke-width="3.5" fill="none"/>
+
+              <polyline points="190,134 262,134 262,172" stroke="#2563eb" stroke-width="3.5" fill="none"/>
+              <polyline points="190,210 262,210 262,172" stroke="#2563eb" stroke-width="3.5" fill="none"/>
+              <polyline points="262,172 298,172 298,30 206,30" stroke="#2563eb" stroke-width="4.5" fill="none"/>
+
+              <circle cx="78" cy="172" r="4.5" fill="#dc2626"/>
+              <circle cx="262" cy="172" r="4.5" fill="#1d4ed8"/>
+
+              <line x1="44" y1="84" x2="296" y2="84" stroke="#7c3aed" stroke-width="2" stroke-dasharray="5,4"/>
+              <circle cx="44" cy="84" r="4" fill="#ef4444"/>
+              <circle cx="296" cy="84" r="4" fill="#2563eb"/>
+              <rect x="102" y="72" width="136" height="24" rx="12" fill="#f3e8ff" stroke="#7c3aed" stroke-width="1.5"/>
+              <text x="170" y="88" text-anchor="middle" font-size="11" font-weight="bold" fill="#581c87">전체 전압 = 3 V</text>
+
+              <line x1="94" y1="30" x2="64" y2="30" stroke="#b91c1c" stroke-width="2.5" marker-end="url(#arrowRedP)"/>
+              <line x1="298" y1="136" x2="298" y2="104" stroke="#1d4ed8" stroke-width="2.5" marker-end="url(#arrowBlueP)"/>
+              <rect x="44" y="8" width="66" height="16" rx="8" fill="#fee2e2" stroke="#dc2626"/>
+              <text x="77" y="19.5" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#b91c1c">전체 2 A</text>
+
+              <rect x="230" y="8" width="66" height="16" rx="8" fill="#dbeafe" stroke="#2563eb"/>
+              <text x="263" y="19.5" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#1d4ed8">전체 2 A</text>
+
+              <line x1="92" y1="134" x2="128" y2="134" stroke="#b91c1c" stroke-width="2" marker-end="url(#arrowRedP)"/>
+              <rect x="90" y="114" width="40" height="16" rx="8" fill="#fee2e2" stroke="#dc2626"/>
+              <text x="110" y="125.5" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#b91c1c">1 A</text>
+
+              <line x1="92" y1="210" x2="128" y2="210" stroke="#b91c1c" stroke-width="2" marker-end="url(#arrowRedP)"/>
+              <rect x="90" y="190" width="40" height="16" rx="8" fill="#fee2e2" stroke="#dc2626"/>
+              <text x="110" y="201.5" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#b91c1c">1 A</text>
+
+              <circle cx="170" cy="134" r="18.5" fill="#fde047" stroke="#f59e0b" stroke-width="3"/>
+              <text x="170" y="138" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#78350f">전구 A</text>
+
+              <circle cx="170" cy="210" r="18.5" fill="#fde047" stroke="#f59e0b" stroke-width="3"/>
+              <text x="170" y="214" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#78350f">전구 B</text>
+
+              <rect x="200" y="124" width="48" height="20" rx="6" fill="#7c3aed"/>
+              <text x="224" y="138" text-anchor="middle" fill="#fff" font-size="10.5" font-weight="bold">3 V</text>
+
+              <rect x="200" y="200" width="48" height="20" rx="6" fill="#7c3aed"/>
+              <text x="224" y="214" text-anchor="middle" fill="#fff" font-size="10.5" font-weight="bold">3 V</text>
+            </svg>
+            <ul class="concept-list">
+              <li><strong>전체 저항과 전체 전류:</strong> 나란히 연결하면 갈림길이 넓어져 <strong>전체 저항이 작아지므로</strong>(1/2배), 전체 전류가 커집니다(2배인 <strong>2 A</strong>).</li>
+              <li><strong>각 전구에 흐르는 전류:</strong> 2배로 증가한 전체 전류(<strong>2 A</strong>)가 두 갈림길로 <strong>반씩 나뉘어(1 A씩)</strong> 들어가므로, 각 전구에 흐르는 전류는 전구 1개일 때(1 A)와 <strong>같습니다.</strong></li>
+              <li><strong>전압 (건전지와 같음):</strong> 두 전구 모두 (+), (-) 전선에 직접 닿아 각각 <strong>3 V</strong>가 걸립니다.</li>
+              <li><strong>전구 밝기:</strong> 각 전구의 <strong>전압(3 V)과 전류(1 A)가 모두 기준과 같으므로 밝기가 같습니다.</strong></li>
+              <li><strong>연결 끊김:</strong> 한 전구가 끊어져도 다른 갈림길로 전류가 흘러 <strong>나머지 전구는 꺼지지 않습니다.</strong></li>
+            </ul>
+          </div>
+        </div>
+
+        <div id="step2-cloze-banner" class="table-cloze-banner hidden">
+          🔍 <strong>개념 확인 테스트:</strong> 아래 비교표의 빈칸 12개를 모두 알맞게 선택해야 3단계 가상실험실이 열립니다! (위 그림과 설명을 다시 참고해 보세요.)
+        </div>
+
+        <!-- 초기 읽기용 비교표 -->
+        <table class="compare-table" id="step2-read-table">
+          <thead>
+            <tr>
+              <th>구분 (동일한 전구 2개 연결 시)</th>
+              <th>직렬연결</th>
+              <th>병렬연결</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>회로의 전체 저항</strong></td>
+              <td>전구 1개일 때보다 <strong>커진다</strong> (2배)</td>
+              <td>전구 1개일 때보다 <strong>작아진다</strong> (1/2배)</td>
+            </tr>
+            <tr>
+              <td><strong>회로 전체에 흐르는 전류</strong></td>
+              <td>전구 1개일 때보다 <strong>작아진다</strong> (1/2배)</td>
+              <td>전구 1개일 때보다 <strong>커진다</strong> (2배, 각 갈림길 전류의 합)</td>
+            </tr>
+            <tr>
+              <td><strong>각 전구에 흐르는 전류</strong></td>
+              <td>전체 전류와 같으므로 전구 1개일 때보다 <strong>작아진다</strong> (1/2배)</td>
+              <td>증가한 전체 전류가 반씩 나뉘어 흐르므로 전구 1개일 때와 <strong>같다</strong></td>
+            </tr>
+            <tr>
+              <td><strong>각 전구에 걸리는 전압</strong></td>
+              <td>전체 전압을 <strong>나누어 가진다</strong> (1/2배)</td>
+              <td>건전지 전압과 <strong>같다</strong></td>
+            </tr>
+            <tr>
+              <td>
+                <strong>전구 1개의 밝기</strong>
+                <span class="table-subnote">(각 전구에 흐르는 전류 × 전압에 비례)</span>
+              </td>
+              <td>전압·전류가 모두 줄어 <strong>어두워진다</strong> (1/4)</td>
+              <td>전압·전류가 모두 같아 전구 1개일 때와 <strong>같다</strong></td>
+            </tr>
+            <tr>
+              <td><strong>전구 1개의 연결을 끊을 때</strong></td>
+              <td>나머지 전구도 <strong>꺼진다</strong></td>
+              <td>나머지 전구는 <strong>꺼지지 않는다</strong></td>
+            </tr>
+          </tbody>
+        </table>
+
+        <!-- 버튼 클릭 시 전환되는 드롭다운 빈칸 채우기 비교표 (셀 전체 문장형 드롭다운 12칸) -->
+        <table class="compare-table hidden" id="step2-quiz-table">
+          <thead>
+            <tr>
+              <th>구분 (동일한 전구 2개 연결 시)</th>
+              <th>직렬연결</th>
+              <th>병렬연결</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>회로의 전체 저항</strong></td>
+              <td>
+                <select id="t2-1" class="table-select" onchange="validateStep2Table()">
+                  <option value="">-- 알맞은 설명 선택 --</option>
+                  <option value="전구 1개일 때보다 커진다">전구 1개일 때보다 커진다</option>
+                  <option value="전구 1개일 때보다 작아진다">전구 1개일 때보다 작아진다</option>
+                  <option value="전구 1개일 때와 같다">전구 1개일 때와 같다</option>
+                </select>
+              </td>
+              <td>
+                <select id="t2-2" class="table-select" onchange="validateStep2Table()">
+                  <option value="">-- 알맞은 설명 선택 --</option>
+                  <option value="전구 1개일 때보다 커진다">전구 1개일 때보다 커진다</option>
+                  <option value="전구 1개일 때보다 작아진다">전구 1개일 때보다 작아진다</option>
+                  <option value="전구 1개일 때와 같다">전구 1개일 때와 같다</option>
+                </select>
+              </td>
+            </tr>
+            <tr>
+              <td><strong>회로 전체에 흐르는 전류</strong></td>
+              <td>
+                <select id="t2-3" class="table-select" onchange="validateStep2Table()">
+                  <option value="">-- 알맞은 설명 선택 --</option>
+                  <option value="전구 1개일 때보다 커진다">전구 1개일 때보다 커진다</option>
+                  <option value="전구 1개일 때보다 작아진다">전구 1개일 때보다 작아진다</option>
+                  <option value="전구 1개일 때와 같다">전구 1개일 때와 같다</option>
+                </select>
+              </td>
+              <td>
+                <select id="t2-4" class="table-select" onchange="validateStep2Table()">
+                  <option value="">-- 알맞은 설명 선택 --</option>
+                  <option value="전구 1개일 때보다 커진다">전구 1개일 때보다 커진다</option>
+                  <option value="전구 1개일 때보다 작아진다">전구 1개일 때보다 작아진다</option>
+                  <option value="전구 1개일 때와 같다">전구 1개일 때와 같다</option>
+                </select>
+              </td>
+            </tr>
+            <tr>
+              <td><strong>각 전구에 흐르는 전류</strong></td>
+              <td>
+                <select id="t2-5" class="table-select" onchange="validateStep2Table()">
+                  <option value="">-- 알맞은 설명 선택 --</option>
+                  <option value="전구 1개일 때보다 커진다">전구 1개일 때보다 커진다</option>
+                  <option value="전구 1개일 때보다 작아진다">전구 1개일 때보다 작아진다</option>
+                  <option value="전구 1개일 때와 같다">전구 1개일 때와 같다</option>
+                </select>
+              </td>
+              <td>
+                <select id="t2-6" class="table-select" onchange="validateStep2Table()">
+                  <option value="">-- 알맞은 설명 선택 --</option>
+                  <option value="전구 1개일 때보다 커진다">전구 1개일 때보다 커진다</option>
+                  <option value="전구 1개일 때보다 작아진다">전구 1개일 때보다 작아진다</option>
+                  <option value="전구 1개일 때와 같다">전구 1개일 때와 같다</option>
+                </select>
+              </td>
+            </tr>
+            <tr>
+              <td><strong>각 전구에 걸리는 전압</strong></td>
+              <td>
+                <select id="t2-7" class="table-select" onchange="validateStep2Table()">
+                  <option value="">-- 알맞은 설명 선택 --</option>
+                  <option value="전체 전압을 나누어 가진다">전체 전압을 나누어 가진다</option>
+                  <option value="건전지 전압과 같다">건전지 전압과 같다</option>
+                  <option value="건전지 전압보다 커진다">건전지 전압보다 커진다</option>
+                </select>
+              </td>
+              <td>
+                <select id="t2-8" class="table-select" onchange="validateStep2Table()">
+                  <option value="">-- 알맞은 설명 선택 --</option>
+                  <option value="전체 전압을 나누어 가진다">전체 전압을 나누어 가진다</option>
+                  <option value="건전지 전압과 같다">건전지 전압과 같다</option>
+                  <option value="건전지 전압보다 커진다">건전지 전압보다 커진다</option>
+                </select>
+              </td>
+            </tr>
+            <tr>
+              <td>
+                <strong>전구 1개의 밝기</strong>
+                <span class="table-subnote">(각 전구에 흐르는 전류 × 전압에 비례)</span>
+              </td>
+              <td>
+                <select id="t2-9" class="table-select" onchange="validateStep2Table()">
+                  <option value="">-- 알맞은 설명 선택 --</option>
+                  <option value="전구 1개일 때보다 밝아진다">전구 1개일 때보다 밝아진다</option>
+                  <option value="전구 1개일 때보다 어두워진다">전구 1개일 때보다 어두워진다</option>
+                  <option value="전구 1개일 때와 같다">전구 1개일 때와 같다</option>
+                </select>
+              </td>
+              <td>
+                <select id="t2-10" class="table-select" onchange="validateStep2Table()">
+                  <option value="">-- 알맞은 설명 선택 --</option>
+                  <option value="전구 1개일 때보다 밝아진다">전구 1개일 때보다 밝아진다</option>
+                  <option value="전구 1개일 때보다 어두워진다">전구 1개일 때보다 어두워진다</option>
+                  <option value="전구 1개일 때와 같다">전구 1개일 때와 같다</option>
+                </select>
+              </td>
+            </tr>
+            <tr>
+              <td><strong>전구 1개의 연결을 끊을 때</strong></td>
+              <td>
+                <select id="t2-11" class="table-select" onchange="validateStep2Table()">
+                  <option value="">-- 알맞은 설명 선택 --</option>
+                  <option value="나머지 전구도 꺼진다">나머지 전구도 꺼진다</option>
+                  <option value="나머지 전구는 꺼지지 않는다">나머지 전구는 꺼지지 않는다</option>
+                  <option value="나머지 전구가 더 밝아진다">나머지 전구가 더 밝아진다</option>
+                </select>
+              </td>
+              <td>
+                <select id="t2-12" class="table-select" onchange="validateStep2Table()">
+                  <option value="">-- 알맞은 설명 선택 --</option>
+                  <option value="나머지 전구도 꺼진다">나머지 전구도 꺼진다</option>
+                  <option value="나머지 전구는 꺼지지 않는다">나머지 전구는 꺼지지 않는다</option>
+                  <option value="나머지 전구가 더 밝아진다">나머지 전구가 더 밝아진다</option>
+                </select>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div id="step2-table-feedback" style="margin-top:10px; font-weight:700; font-size:0.93rem;"></div>
+
+        <div class="btn-next-row">
+          <button type="button" id="btn-step2-start-check" class="btn-primary" style="width:auto;" onclick="activateStep2TableQuiz()">개념 확인 완료 · 3단계 가상실험으로 →</button>
+          <button type="button" id="btn-step2-go-step3" class="btn-primary hidden" style="width:auto; background:var(--success);" disabled onclick="finishStep2AndGoStep3()">빈칸 확인 완료 · 3단계 가상실험 입장 →</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- STEP 3: 가상실험 -->
+    <div id="step-3" class="step-section hidden">
+      <div class="card">
+        <h3 class="card-title">3단계. 가상실험: 기준 회로(전구 1개)와 밝기·전류 직접 비교하기</h3>
+        <p class="card-sub">왼쪽의 <strong>[기준: 전구 1개 (밝기 100%)]</strong>와 오른쪽 실험 회로의 밝기(%)를 비교하고, <strong>전구 추가 +</strong> 버튼으로 2~4개까지 연결해 보세요.</p>
+
+        <div class="lab-toolbar">
+          <div class="mode-btns">
+            <button type="button" class="pill-toggle active" id="mode-series" onclick="setLabMode('series')">직렬연결</button>
+            <button type="button" class="pill-toggle" id="mode-parallel" onclick="setLabMode('parallel')">병렬연결</button>
+            <div class="bulb-count-group">
+              <button type="button" class="btn-count" id="btn-remove-bulb" onclick="changeBulbCount(-1)" disabled>전구 빼기 -</button>
+              <span id="bulb-count-label" style="font-weight:800; font-size:0.9rem; color:#1e3a8a; padding:0 4px;">전구 2개</span>
+              <button type="button" class="btn-count" id="btn-add-bulb" onclick="changeBulbCount(1)">전구 추가 +</button>
+            </div>
+          </div>
+          <div class="tool-btns">
+            <button type="button" class="pill-toggle" id="btn-break-bulb" onclick="toggleBulbBreak()">전구 1개 연결 끊기: 연결됨</button>
+            <button type="button" class="pill-toggle active" id="btn-toggle-meters" onclick="toggleMeters()">전압·전류 수치: ON</button>
+          </div>
+        </div>
+
+        <div class="canvas-wrap">
+          <canvas id="labCanvas" width="960" height="420"></canvas>
+        </div>
+
+        <div class="lab-readout">
+          <div class="readout-item">
+            <div class="lbl">기준 회로(전구 1개) 밝기</div>
+            <div class="val" style="color:#d97706;">밝기 100% (3.0 V / 1.0 A)</div>
+          </div>
+          <div class="readout-item">
+            <div class="lbl">실험 회로 전체 전류 (건전지 출구)</div>
+            <div class="val" id="readout-total-i">0.50 A (기준의 1/2로 감소)</div>
+          </div>
+          <div class="readout-item">
+            <div class="lbl">실험 회로 각 전구 전압·전류</div>
+            <div class="val" id="readout-each-vi">각 1.50 V / 각 0.50 A</div>
+          </div>
+          <div class="readout-item">
+            <div class="lbl">실험 회로 각 전구 밝기 (기준 대비)</div>
+            <div class="val" id="readout-brightness">밝기 25% (기준보다 어두워짐)</div>
+          </div>
+        </div>
+
+        <div class="mission-box">
+          <h4>탐구 미션 체크리스트 (4가지 모두 완료하면 4단계가 열립니다)</h4>
+          <ul class="mission-list">
+            <li><span class="mission-check" id="chk-m1">✓</span> 미션 1: <strong>직렬연결</strong>에서 전구를 추가하며 각 전구의 밝기(%)가 점점 어두워지는 것 관찰하기</li>
+            <li><span class="mission-check" id="chk-m2">✓</span> 미션 2: 직렬연결에서 <strong>전구 1개 연결 끊기</strong>를 눌러 나머지 전구 변화 확인하기</li>
+            <li><span class="mission-check" id="chk-m3">✓</span> 미션 3: <strong>병렬연결</strong>에서 전구를 추가해도 각 전구의 밝기(100%)가 유지되고 전체 전류만 커지는 것 확인하기</li>
+            <li><span class="mission-check" id="chk-m4">✓</span> 미션 4: 병렬연결에서 <strong>전구 1개 연결 끊기</strong>를 눌러 나머지 전구 변화 확인하기</li>
+          </ul>
+        </div>
+
+        <div class="multitap-box">
+          <h4 style="margin-bottom:8px;">보너스 확인: 교과서 255쪽 멀티탭 배선 원리</h4>
+          <p style="font-size:0.92rem; color:var(--muted); margin-bottom:10px;">집에서 사용하는 220 V 멀티탭에 TV, 선풍기, 스탠드를 꽂을 때 각 기기가 독립적으로 작동하려면 어떤 연결이어야 할까요?</p>
+          <div style="display:flex; gap:10px; flex-wrap:wrap;">
+            <button type="button" class="btn-sm" onclick="checkMultitap('series')">직렬연결 배선하기</button>
+            <button type="button" class="btn-sm" onclick="checkMultitap('parallel')">병렬연결 배선하기</button>
+          </div>
+          <p id="multitap-msg" style="margin-top:10px; font-size:0.92rem; font-weight:700;"></p>
+        </div>
+
+        <div class="btn-next-row">
+          <button type="button" id="btn-to-step4" class="btn-primary" style="width:auto;" disabled onclick="goStep(4)">4단계: 형성평가로 이동 →</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- STEP 4: 형성평가 -->
+    <div id="step-4" class="step-section hidden">
+      <div class="card">
+        <h3 class="card-title">4단계. 형성평가 (100점 최종 통과 시 다음 단계 열림)</h3>
+        <p class="card-sub">처음 <strong>'채점하기'</strong>를 누른 점수가 <strong>최초 점수</strong>로 기록되며, 틀린 문항은 힌트를 참고해 스스로 다시 풀어 <strong>100점</strong>을 달성하면 5단계로 이동할 수 있습니다.</p>
+
+        <div id="core-quiz-container"></div>
+
+        <div style="display:flex; gap:12px; flex-wrap:wrap; align-items:center; margin-top:16px;">
+          <button type="button" class="btn-primary" style="width:auto;" onclick="gradeCoreQuiz()">채점하기</button>
+          <span id="core-score-badge" style="font-weight:800; font-size:1.02rem; color:var(--primary-dark);"></span>
+        </div>
+
+        <div class="btn-next-row">
+          <button type="button" id="btn-to-step5" class="btn-primary" style="width:auto;" disabled onclick="handleStep4NextClick()">5단계: 핵심정리 및 결과 제출 →</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- STEP 5: 핵심정리 & 제출 -->
+    <div id="step-5" class="step-section hidden">
+      <div class="card">
+        <h3 class="card-title">5단계. 핵심정리 완성 및 학습 결과 제출</h3>
+        <p class="card-sub">문맥에 알맞은 단어를 드롭다운에서 모두 고르고, 궁금한 점을 작성한 뒤 제출하세요.</p>
+
+        <div class="cloze-paragraph">
+1. 동일한 전구 두 개를 <strong>직렬연결</strong>하면 회로의 전체 저항이
+          <select id="cloze-1" class="cloze-select" onchange="validateStep5()">
+            <option value="">선택</option>
+            <option value="커져서">커져서</option>
+            <option value="작아져서">작아져서</option>
+            <option value="일정해서">일정해서</option>
+          </select>
+          회로에 흐르는 전류의 세기가 작아지고 각 전구에 걸리는 전압도 나누어지므로, 각 전구의 밝기는 전구 한 개를 연결했을 때보다
+          <select id="cloze-2" class="cloze-select" onchange="validateStep5()">
+            <option value="">선택</option>
+            <option value="밝아진다">밝아진다</option>
+            <option value="어두워진다">어두워진다</option>
+            <option value="변하지않는다">변하지 않는다</option>
+          </select>.
+          또한 전구 한 개의 연결이 끊어지면 나머지 전구도
+          <select id="cloze-3" class="cloze-select" onchange="validateStep5()">
+            <option value="">선택</option>
+            <option value="더밝아진다">더 밝아진다</option>
+            <option value="모두꺼진다">모두 꺼진다</option>
+            <option value="계속켜진다">계속 켜진다</option>
+          </select>.<br><br>
+
+2. 동일한 전구 두 개를 <strong>병렬연결</strong>하면 각 전구에 걸리는
+          <select id="cloze-4" class="cloze-select" onchange="validateStep5()">
+            <option value="">선택</option>
+            <option value="전압의크기">전압의 크기</option>
+            <option value="저항의개수">저항의 개수</option>
+            <option value="도선의길이">도선의 길이</option>
+          </select>와 흐르는 전류의 세기가 전구 한 개일 때와 같으므로 각 전구의 밝기는 전구 한 개일 때와
+          <select id="cloze-5" class="cloze-select" onchange="validateStep5()">
+            <option value="">선택</option>
+            <option value="다르다">다르다</option>
+            <option value="어둡다">어둡다</option>
+            <option value="같다">같다</option>
+          </select>.
+          한편 회로의 전체 저항은 작아져서 회로 전체에 흐르는 전류의 세기는 전구 한 개일 때보다
+          <select id="cloze-6" class="cloze-select" onchange="validateStep5()">
+            <option value="">선택</option>
+            <option value="커진다">커진다</option>
+            <option value="작아진다">작아진다</option>
+            <option value="사라진다">사라진다</option>
+          </select>.
+        </div>
+
+        <div id="cloze-feedback" style="margin-bottom:16px; font-weight:700;"></div>
+
+        <div class="question-box">
+          <label for="student-question">오늘 활동 후 이해가 잘 안 되는 부분이나 궁금한 점 (필수 입력)</label>
+          <p style="font-size:0.88rem; color:#1e40af;">※ 궁금한 점이나 이해가 안 되는 부분이 없으면 <strong>'없다'</strong>라고 적어 주세요.</p>
+          <textarea id="student-question" oninput="validateStep5()" placeholder="여기에 질문을 적거나, 없으면 '없다'라고 입력하세요."></textarea>
+        </div>
+
+        <button type="button" id="btn-submit-sheet" class="btn-primary" disabled onclick="submitToGoogleSheet()">구글 시트로 결과 제출하기</button>
+        <div id="submit-status" style="margin-top:14px; font-weight:700; text-align:center;"></div>
+      </div>
+    </div>
+  </main>
+</section>
+
+<!-- ==================== 3. FULL-PAGE TEACHER DASHBOARD ==================== -->
+<section id="dashboard-view" class="hidden">
+  <div class="dash-top-bar">
+    <div>
+      <span class="dash-pill-tag">교사용 실시간 현황</span>
+      <h2>반별 학습 완료 및 형성평가 분석 대시보드</h2>
+    </div>
+    <div class="dash-top-actions">
+      <button type="button" class="btn-teal" onclick="fetchDashboardData()">구글 시트 새로고침</button>
+      <button type="button" class="btn-sm" id="btn-sample-toggle" onclick="toggleSampleData()">샘플 데이터 보기</button>
+      <button type="button" class="btn-sm" onclick="exportDashboardCSV()">CSV 다운로드</button>
+      <button type="button" class="btn-blue" onclick="closeDashboard()">← 수업 화면으로 돌아가기</button>
+    </div>
+  </div>
+
+  <div class="dash-container">
+    <div class="stat-grid">
+      <div class="stat-card">
+        <div class="s-lbl">현재 조회 제출 인원</div>
+        <div class="s-val" id="stat-count">0명</div>
+      </div>
+      <div class="stat-card">
+        <div class="s-lbl">최초 채점 평균 점수</div>
+        <div class="s-val" id="stat-avg">-</div>
+      </div>
+      <div class="stat-card">
+        <div class="s-lbl">질문 작성 학생 수</div>
+        <div class="s-val" id="stat-questions">0명</div>
+      </div>
+      <div class="stat-card">
+        <div class="s-lbl">구글 시트 연동 상태</div>
+        <div class="s-val green" id="stat-sync">연결 대기 중</div>
+      </div>
+    </div>
+
+    <div class="dash-panel">
+      <div class="dash-filter-row">
+        <div class="dash-filter-left">
+          <label style="font-weight:700; font-size:0.92rem;">반 선택:</label>
+          <select id="dash-ban-filter" class="form-control" style="width:auto; padding:8px 12px;" onchange="onBanFilterChange()">
+            <option value="ALL">전체 반</option>
+            <option value="1반">1반</option>
+            <option value="2반">2반</option>
+            <option value="3반">3반</option>
+            <option value="4반">4반</option>
+            <option value="5반">5반</option>
+            <option value="6반">6반</option>
+            <option value="7반">7반</option>
+            <option value="8반">8반</option>
+            <option value="9반">9반</option>
+            <option value="10반">10반</option>
+            <option value="11반">11반</option>
+          </select>
+
+          <label style="font-weight:700; font-size:0.92rem; margin-left:6px;">정렬:</label>
+          <select id="dash-sort" class="form-control" style="width:auto; padding:8px 12px;" onchange="renderDashboardTable()">
+            <option value="number">반·번호순</option>
+            <option value="time">제출 시각순 (최신순)</option>
+          </select>
+        </div>
+
+        <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
+          <button type="button" id="btn-del-class" class="btn-danger-soft hidden" onclick="deleteClassData()">선택한 반 전체 삭제</button>
+          <button type="button" class="btn-danger-solid" onclick="deleteAllData()">모든 반 데이터 전체 삭제</button>
+        </div>
+      </div>
+      <p style="font-size:0.82rem; color:#64748b; margin-top:8px;">※ 형성평가 점수는 학생이 <strong>처음 '채점하기'를 눌렀을 때의 점수</strong>로 집계되며, 100점을 달성해야 '최종 통과'가 기록됩니다.</p>
+    </div>
+
+    <div class="dash-panel">
+      <div class="missing-header">
+        <strong style="font-size:0.96rem;">📋 반별 미제출 학생 자동 확인 (끝번호 &amp; 결석생 설정)</strong>
+        <span id="missing-guide-text" style="font-size:0.86rem; color:#2563eb; font-weight:600;">
+          상단 [반 선택]에서 특정 반(1~11반)을 선택하면 끝번호·결석생 기준 미제출 번호가 표시됩니다.
+        </span>
+      </div>
+
+      <div id="missing-config-area" class="hidden">
+        <div class="missing-inputs">
+          <label style="font-size:0.88rem; font-weight:700;">끝번호:</label>
+          <input type="number" id="class-max-num" class="form-control" style="width:86px; padding:6px 10px;" min="1" max="45" value="26" onchange="saveClassMeta()">
+          <label style="font-size:0.88rem; font-weight:700; margin-left:6px;">결석생 번호(쉼표 구분):</label>
+          <input type="text" id="class-absent-nums" class="form-control" style="width:180px; padding:6px 10px;" placeholder="예: 4, 19" oninput="saveClassMeta()">
+          <span id="missing-summary-count" style="font-size:0.88rem; font-weight:700; color:#dc2626;"></span>
+        </div>
+        <div id="missing-badge-list" class="missing-badge-list"></div>
+      </div>
+    </div>
+
+    <div class="dash-panel">
+      <strong style="font-size:0.96rem;">📊 형성평가 문항별 분석 (최초 채점 기준 정답률 &amp; 최다 오답 보기)</strong>
+      <div class="analysis-grid" id="item-analysis-grid"></div>
+    </div>
+
+    <div class="table-wrap">
+      <table class="dash-table">
+        <thead>
+          <tr>
+            <th>반</th>
+            <th>번호</th>
+            <th>최초 점수</th>
+            <th>최종 통과</th>
+            <th>심화 추가문제</th>
+            <th>핵심정리</th>
+            <th>궁금한 점 / 이해 안 되는 부분</th>
+            <th>제출 시각</th>
+            <th>관리</th>
+          </tr>
+        </thead>
+        <tbody id="dash-tbody">
+          <tr><td colspan="9" style="text-align:center; padding:28px; color:#64748b;">데이터를 불러오는 중이거나 아직 제출된 기록이 없습니다.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== 4. BONUS QUIZ POPUP MODAL (STEP 4 -> STEP 5 GATE) ==================== -->
+<div id="bonus-modal" class="modal-backdrop hidden">
+  <div class="modal-card wide" id="bonus-modal-card">
+    <div id="bonus-prompt-phase">
+      <span class="badge-unit" style="margin-bottom:8px;">형성평가 100점 통과 축하!</span>
+      <h3 style="font-size:1.3rem; margin-bottom:10px;">심화 추가문제에 도전해 볼까요?</h3>
+      <p style="font-size:0.95rem; color:#334155; margin-bottom:14px;">
+        심화 추가문제(2문항)에 도전하여 <strong>처음 채점한 결과</strong>에 따라 <strong>문항당 상점 1점(최대 2점)</strong>을 받을 수 있습니다.<br>
+        <span style="color:#dc2626; font-weight:700;">※ 도전을 시작하면 2문항을 모두 맞혀야 5단계로 넘어갈 수 있습니다.</span>
+      </p>
+      <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:18px;">
+        <button type="button" class="btn-ghost" style="padding:12px 16px;" onclick="skipBonusAndGoStep5()">풀지 않고 5단계로 이동</button>
+        <button type="button" class="btn-primary" style="flex:1;" onclick="startBonusQuizPhase()">심화 추가문제 도전하기 (상점 최대 2점)</button>
+      </div>
+    </div>
+
+    <div id="bonus-quiz-phase" class="hidden">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+        <h3>심화 추가문제 (2문항 모두 정답 시 5단계 이동)</h3>
+        <button type="button" id="btn-close-bonus-top" class="btn-sm hidden" onclick="finishBonusAndGoStep5()">닫고 5단계로 이동</button>
+      </div>
+      <p style="font-size:0.9rem; color:var(--muted); margin-bottom:14px;">
+        첫 번째 채점 결과가 상점 기록으로 저장되며, 틀린 문제는 힌트를 보고 다시 풀어 모두 맞혀야 완료됩니다.
+      </p>
+      <div id="bonus-quiz-container"></div>
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-top:14px;">
+        <span id="bonus-modal-result" style="font-weight:800; font-size:0.95rem; color:var(--primary-dark);"></span>
+        <div style="display:flex; gap:8px;">
+          <button type="button" id="btn-grade-bonus" class="btn-primary" style="width:auto;" onclick="gradeBonusQuiz()">심화 문제 채점하기</button>
+          <button type="button" id="btn-go-step5-after-bonus" class="btn-primary hidden" style="width:auto; background:var(--success);" onclick="finishBonusAndGoStep5()">완료하고 5단계로 이동 →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== 5. PIN AUTH MODAL ==================== -->
+<div id="pin-modal" class="modal-backdrop hidden">
+  <div class="modal-card">
+    <h3 id="pin-modal-title" style="margin-bottom:8px;">교사용 인증</h3>
+    <p style="font-size:0.9rem; color:var(--muted); margin-bottom:14px;">교사용 비밀번호(PIN) 4자리를 입력하세요.</p>
+    <input type="password" id="pin-input" class="form-control" maxlength="8" placeholder="비밀번호 입력" onkeyup="if(event.key==='Enter') verifyPin()">
+    <p id="pin-error" style="color:var(--danger); font-size:0.85rem; margin-top:8px; min-height:20px;"></p>
+    <div style="display:flex; gap:8px; margin-top:12px;">
+      <button type="button" class="btn-ghost" onclick="closePinModal()">취소</button>
+      <button type="button" class="btn-primary" style="flex:1;" onclick="verifyPin()">확인</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  // ==================== CONFIGURATION ====================
+  // 배포한 Google Apps Script 웹 앱 URL을 아래 따옴표 안에 붙여넣으세요.
+  const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyK8TtUZ5p_opiuhcvT8L8lapK3Sl0XcTcc8jvRg7jaZFS4aCpQLHTM0WSNrs9_VJY4fw/exec";
+  const TEACHER_PIN = "9284";
+
+  // ==================== APP STATE ====================
+  const state = {
+    ban: "",
+    bunho: "",
+    isAdmin: false,
+    currentStep: 1,
+    unlockedStep: 1,
+    motivationChoice: null,
+    step2TablePassed: false,
+    labMode: "series",
+    bulbCount: 2,
+    bulbBroken: false,
+    showMeters: true,
+    missions: { m1: true, m2: false, m3: false, m4: false },
+    multitapSolved: false,
+    initialQuizGraded: false,
+    initialScoreNum: null,
+    initialAnswers: [],
+    finalPassed: false,
+    bonusDecisionMade: false,
+    bonusAttempted: false,
+    bonusInitialGraded: false,
+    bonusInitialCorrectCount: 0,
+    bonusCompleted: false,
+    clozeCorrectCount: 0,
+    pinTarget: "dashboard",
+    dashboardRows: [],
+    useSampleData: false
+  };
+
+  // ==================== LOGIN & PIN FLOW ====================
+  document.getElementById("btn-start-student").addEventListener("click", () => {
+    const ban = document.getElementById("login-ban").value;
+    const bunho = document.getElementById("login-bunho").value.trim();
+    if (!ban) { alert("학반을 선택해 주세요."); return; }
+    if (!bunho || Number(bunho) < 1 || Number(bunho) > 50) { alert("올바른 번호를 입력해 주세요."); return; }
+
+    state.ban = ban;
+    state.bunho = String(Number(bunho));
+    state.isAdmin = false;
+    state.unlockedStep = 1;
+
+    document.getElementById("user-badge").textContent = `${state.ban} ${state.bunho}번`;
+    document.getElementById("user-badge").classList.remove("hidden");
+    document.getElementById("admin-badge").classList.add("hidden");
+
+    document.getElementById("login-view").classList.add("hidden");
+    document.getElementById("app-view").classList.remove("hidden");
+    updateStepTabs();
+    goStep(1);
+  });
+
+  function openPinModal(target) {
+    state.pinTarget = target;
+    document.getElementById("pin-modal-title").textContent =
+      target === "admin" ? "관리자 모드 인증" : "교사용 대시보드 인증";
+    document.getElementById("pin-input").value = "";
+    document.getElementById("pin-error").textContent = "";
+    document.getElementById("pin-modal").classList.remove("hidden");
+    setTimeout(() => document.getElementById("pin-input").focus(), 50);
+  }
+
+  function closePinModal() {
+    document.getElementById("pin-modal").classList.add("hidden");
+  }
+
+  function verifyPin() {
+    const val = document.getElementById("pin-input").value.trim();
+    if (val !== TEACHER_PIN) {
+      document.getElementById("pin-error").textContent = "비밀번호가 일치하지 않습니다. 다시 확인해 주세요.";
+      return;
+    }
+    closePinModal();
+    if (state.pinTarget === "admin") enterAdminMode();
+    else openDashboard();
+  }
+
+  function enterAdminMode() {
+    state.isAdmin = true;
+    state.ban = "관리자";
+    state.bunho = "0";
+    state.unlockedStep = 5;
+
+    document.getElementById("user-badge").classList.add("hidden");
+    document.getElementById("admin-badge").classList.remove("hidden");
+    document.getElementById("login-view").classList.add("hidden");
+    document.getElementById("dashboard-view").classList.add("hidden");
+    document.getElementById("app-view").classList.remove("hidden");
+
+    updateStepTabs();
+    goStep(1);
+  }
+
+  function logoutToLogin() {
+    document.getElementById("app-view").classList.add("hidden");
+    document.getElementById("dashboard-view").classList.add("hidden");
+    document.getElementById("login-view").classList.remove("hidden");
+  }
+
+  function unlockStep(stepNum) {
+    if (stepNum > state.unlockedStep) state.unlockedStep = stepNum;
+    updateStepTabs();
+  }
+
+  function updateStepTabs() {
+    document.querySelectorAll(".step-tab").forEach(btn => {
+      const s = Number(btn.dataset.step);
+      btn.disabled = !state.isAdmin && s > state.unlockedStep;
+      btn.classList.toggle("active", s === state.currentStep);
+      btn.classList.toggle("done", s < state.unlockedStep);
+    });
+  }
+
+  function goStep(stepNum) {
+    if (!state.isAdmin && stepNum > state.unlockedStep) return;
+    if (!state.isAdmin && stepNum === 5 && !state.bonusDecisionMade) {
+      handleStep4NextClick();
+      return;
+    }
+    state.currentStep = stepNum;
+    document.querySelectorAll(".step-section").forEach(sec => sec.classList.add("hidden"));
+    document.getElementById(`step-${stepNum}`).classList.remove("hidden");
+    updateStepTabs();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  // ==================== STEP 1: MOTIVATION ====================
+  function selectMotivation(choice, btnEl) {
+    state.motivationChoice = choice;
+    document.querySelectorAll(".vote-btn").forEach(b => b.classList.remove("selected"));
+    btnEl.classList.add("selected");
+
+    const fb = document.getElementById("motivation-feedback");
+    fb.classList.remove("hidden");
+    if (choice === 2) {
+      fb.innerHTML = "<strong>정답입니다!</strong> 멀티탭 내부의 각 콘센트는 서로 <strong>병렬연결</strong>되어 있습니다. 그래서 한 자리의 연결이 끊어지거나 전기 기구를 꺼도 나머지 콘센트에는 똑같이 220 V 전압이 걸려 정상적으로 작동합니다.";
+    } else {
+      fb.innerHTML = "<strong>생각해 볼까요?</strong> 만약 한 줄로 이어져 있다면(직렬) 1번 자리가 끊길 때 2·3번도 모두 꺼져야 합니다. 실제로는 각 콘센트가 독립된 길로 나란히 연결된 <strong>병렬연결</strong>이기 때문에 다른 자리는 정상 작동합니다.";
+    }
+    document.getElementById("btn-to-step2").disabled = false;
+    unlockStep(2);
+  }
+
+  // ==================== STEP 2: TABLE CLOZE GATE (12 FULL-PHRASE DROPDOWNS) ====================
+  const step2TableAnswers = {
+    "t2-1": "전구 1개일 때보다 커진다",
+    "t2-2": "전구 1개일 때보다 작아진다",
+    "t2-3": "전구 1개일 때보다 작아진다",
+    "t2-4": "전구 1개일 때보다 커진다",
+    "t2-5": "전구 1개일 때보다 작아진다",
+    "t2-6": "전구 1개일 때와 같다",
+    "t2-7": "전체 전압을 나누어 가진다",
+    "t2-8": "건전지 전압과 같다",
+    "t2-9": "전구 1개일 때보다 어두워진다",
+    "t2-10": "전구 1개일 때와 같다",
+    "t2-11": "나머지 전구도 꺼진다",
+    "t2-12": "나머지 전구는 꺼지지 않는다"
+  };
+
+  function activateStep2TableQuiz() {
+    if (state.isAdmin || state.step2TablePassed) {
+      unlockStep(3);
+      goStep(3);
+      return;
+    }
+    document.getElementById("step2-read-table").classList.add("hidden");
+    document.getElementById("step2-quiz-table").classList.remove("hidden");
+    document.getElementById("step2-cloze-banner").classList.remove("hidden");
+
+    document.getElementById("btn-step2-start-check").classList.add("hidden");
+    document.getElementById("btn-step2-go-step3").classList.remove("hidden");
+    document.getElementById("step2-cloze-banner").scrollIntoView({ behavior: "smooth", block: "center" });
+  }
+
+  function validateStep2Table() {
+    const keys = Object.keys(step2TableAnswers);
+    let filled = 0;
+    let correct = 0;
+
+    keys.forEach(id => {
+      const sel = document.getElementById(id);
+      const val = sel.value;
+      if (val) filled++;
+      if (val === step2TableAnswers[id]) {
+        correct++;
+        sel.classList.add("correct-cell");
+      } else {
+        sel.classList.remove("correct-cell");
+      }
+    });
+
+    const fb = document.getElementById("step2-table-feedback");
+    const nextBtn = document.getElementById("btn-step2-go-step3");
+
+    if (correct === keys.length) {
+      state.step2TablePassed = true;
+      fb.style.color = "#16a34a";
+      fb.textContent = `완벽합니다! 비교표 ${keys.length}칸을 모두 정확하게 채웠습니다. 아래 버튼을 눌러 3단계 가상실험실로 입장하세요.`;
+      nextBtn.disabled = false;
+      unlockStep(3);
+    } else if (filled === keys.length) {
+      fb.style.color = "#d97706";
+      fb.textContent = `현재 ${keys.length}칸 중 ${correct}칸 맞았습니다. 초록색으로 바뀌지 않은 칸을 위 그림·설명과 비교해 다시 골라 보세요!`;
+      nextBtn.disabled = true;
+    } else {
+      fb.style.color = "#2563eb";
+      fb.textContent = `진행 현황: ${filled}/${keys.length}칸 선택 완료 (모두 맞히면 3단계가 열립니다)`;
+      nextBtn.disabled = true;
+    }
+  }
+
+  function finishStep2AndGoStep3() {
+    if (!state.step2TablePassed && !state.isAdmin) return;
+    unlockStep(3);
+    goStep(3);
+  }
+
+  // ==================== STEP 3: INTERACTIVE CANVAS LAB ====================
+  const canvas = document.getElementById("labCanvas");
+  const ctx = canvas.getContext("2d");
+
+  const refParticles = Array.from({ length: 14 }, (_, i) => ({ t: i / 14 }));
+  const testParticlesMain = Array.from({ length: 18 }, (_, i) => ({ t: i / 18 }));
+  const branchParticlesPool = [
+    Array.from({ length: 10 }, (_, i) => ({ t: i / 10 })),
+    Array.from({ length: 10 }, (_, i) => ({ t: i / 10 })),
+    Array.from({ length: 10 }, (_, i) => ({ t: i / 10 })),
+    Array.from({ length: 10 }, (_, i) => ({ t: i / 10 }))
+  ];
+
+  function setLabMode(mode) {
+    state.labMode = mode;
+    state.bulbBroken = false;
+    document.getElementById("mode-series").classList.toggle("active", mode === "series");
+    document.getElementById("mode-parallel").classList.toggle("active", mode === "parallel");
+    document.getElementById("btn-break-bulb").textContent = "전구 1개 연결 끊기: 연결됨";
+    document.getElementById("btn-break-bulb").classList.remove("active");
+
+    if (mode === "series") state.missions.m1 = true;
+    if (mode === "parallel") state.missions.m3 = true;
+
+    updateLabReadouts();
+    updateMissionsUI();
+  }
+
+  function changeBulbCount(delta) {
+    const next = Math.min(4, Math.max(2, state.bulbCount + delta));
+    if (next === state.bulbCount) return;
+    state.bulbCount = next;
+    document.getElementById("bulb-count-label").textContent = `전구 ${state.bulbCount}개`;
+    document.getElementById("btn-remove-bulb").disabled = state.bulbCount <= 2;
+    document.getElementById("btn-add-bulb").disabled = state.bulbCount >= 4;
+    updateLabReadouts();
+  }
+
+  function toggleBulbBreak() {
+    state.bulbBroken = !state.bulbBroken;
+    const btn = document.getElementById("btn-break-bulb");
+    btn.textContent = state.bulbBroken ? "전구 1개 연결 끊기: 끊어짐(단선)" : "전구 1개 연결 끊기: 연결됨";
+    btn.classList.toggle("active", state.bulbBroken);
+
+    if (state.bulbBroken) {
+      if (state.labMode === "series") state.missions.m2 = true;
+      if (state.labMode === "parallel") state.missions.m4 = true;
+    }
+    updateLabReadouts();
+    updateMissionsUI();
+  }
+
+  function toggleMeters() {
+    state.showMeters = !state.showMeters;
+    const btn = document.getElementById("btn-toggle-meters");
+    btn.textContent = state.showMeters ? "전압·전류 수치: ON" : "전압·전류 수치: OFF";
+    btn.classList.toggle("active", state.showMeters);
+  }
+
+  function updateLabReadouts() {
+    const totalI = document.getElementById("readout-total-i");
+    const eachVI = document.getElementById("readout-each-vi");
+    const bright = document.getElementById("readout-brightness");
+    const n = state.bulbCount;
+
+    if (state.labMode === "series") {
+      if (state.bulbBroken) {
+        totalI.textContent = "0 A (외길 회로 끊김)";
+        eachVI.textContent = "전류 흐르지 않음";
+        bright.textContent = "밝기 0% (모든 전구 꺼짐)";
+      } else {
+        const vEach = (3.0 / n).toFixed(2);
+        const iEach = (1.0 / n).toFixed(2);
+        const pct = Math.round(100 / (n * n));
+        totalI.textContent = `${iEach} A (기준의 1/${n}로 감소)`;
+        eachVI.textContent = `각 ${vEach} V / 각 ${iEach} A`;
+        bright.textContent = `밝기 ${pct}% (기준보다 어두워짐)`;
+      }
+    } else {
+      if (state.bulbBroken) {
+        const activeCount = n - 1;
+        totalI.textContent = `${activeCount.toFixed(1)} A (남은 ${activeCount}갈래 합계)`;
+        eachVI.textContent = "정상 전구: 각 3.0 V / 1.0 A";
+        bright.textContent = `나머지 ${activeCount}개 전구 밝기 100% 유지`;
+      } else {
+        totalI.textContent = `${n.toFixed(1)} A (기준의 ${n}배로 증가)`;
+        eachVI.textContent = "각 3.0 V / 각 1.0 A";
+        bright.textContent = "밝기 100% (기준 전구와 완전히 같음)";
+      }
+    }
+  }
+
+  function updateMissionsUI() {
+    const allDone = state.missions.m1 && state.missions.m2 && state.missions.m3 && state.missions.m4;
+    ["m1", "m2", "m3", "m4"].forEach(k => {
+      document.getElementById(`chk-${k}`).classList.toggle("done", state.missions[k]);
+    });
+    if (allDone) {
+      document.getElementById("btn-to-step4").disabled = false;
+      unlockStep(4);
+    }
+  }
+
+  function checkMultitap(choice) {
+    const msg = document.getElementById("multitap-msg");
+    if (choice === "parallel") {
+      state.multitapSolved = true;
+      msg.style.color = "#16a34a";
+      msg.textContent = "정답! 병렬연결해야 세 기기에 모두 220 V가 걸리고, 하나를 꺼도 나머지가 계속 작동합니다.";
+    } else {
+      msg.style.color = "#dc2626";
+      msg.textContent = "직렬연결하면 한 기기만 꺼도 나머지 기기까지 모두 꺼지고 전압도 나뉘어 작동하지 않습니다.";
+    }
+  }
+
+  function getPointOnPath(pts, t) {
+    let totalLen = 0;
+    const segs = [];
+    for (let i = 0; i < pts.length - 1; i++) {
+      const dx = pts[i+1][0] - pts[i][0];
+      const dy = pts[i+1][1] - pts[i][1];
+      const len = Math.hypot(dx, dy);
+      segs.push({ x1: pts[i][0], y1: pts[i][1], x2: pts[i+1][0], y2: pts[i+1][1], len });
+      totalLen += len;
+    }
+    let target = (t % 1) * totalLen;
+    for (const s of segs) {
+      if (target <= s.len) {
+        const r = target / s.len;
+        return { x: s.x1 + (s.x2 - s.x1) * r, y: s.y1 + (s.y2 - s.y1) * r };
+      }
+      target -= s.len;
+    }
+    return { x: pts[0][0], y: pts[0][1] };
+  }
+
+  function drawBattery(x, y, label) {
+    ctx.fillStyle = "#ef4444";
+    ctx.fillRect(x - 35, y - 8, 7, 16);
+    ctx.fillRect(x - 28, y - 16, 22, 32);
+    ctx.fillStyle = "#334155";
+    ctx.fillRect(x - 6, y - 16, 36, 32);
+    ctx.strokeStyle = "#94a3b8";
+    ctx.lineWidth = 1.5;
+    ctx.strokeRect(x - 28, y - 16, 58, 32);
+
+    ctx.fillStyle = "#fff";
+    ctx.font = "bold 13px sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText("+", x - 17, y + 5);
+    ctx.fillText("-", x + 14, y + 5);
+    ctx.fillStyle = "#cbd5e1";
+    ctx.font = "bold 11.5px sans-serif";
+    ctx.fillText(label, x, y + 32);
+  }
+
+  function drawBulbGlow(x, y, brightnessRatio, broken) {
+    if (brightnessRatio <= 0 || broken) return;
+
+    if (brightnessRatio >= 0.95) {
+      const outerGlow = ctx.createRadialGradient(x, y, 4, x, y, 82);
+      outerGlow.addColorStop(0, "rgba(255, 255, 255, 0.95)");
+      outerGlow.addColorStop(0.28, "rgba(254, 240, 138, 0.85)");
+      outerGlow.addColorStop(0.58, "rgba(250, 204, 21, 0.42)");
+      outerGlow.addColorStop(1, "rgba(250, 204, 21, 0)");
+      ctx.fillStyle = outerGlow;
+      ctx.beginPath();
+      ctx.arc(x, y, 82, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.save();
+      ctx.strokeStyle = "rgba(254, 240, 138, 0.78)";
+      ctx.lineWidth = 2.2;
+      for (let a = 0; a < 12; a++) {
+        const ang = (Math.PI * 2 * a) / 12;
+        ctx.beginPath();
+        ctx.moveTo(x + Math.cos(ang) * 23, y + Math.sin(ang) * 23);
+        ctx.lineTo(x + Math.cos(ang) * 39, y + Math.sin(ang) * 39);
+        ctx.stroke();
+      }
+      ctx.restore();
+    } else {
+      const visualLevel = Math.pow(brightnessRatio, 0.45);
+      const dimRadius = 26 + visualLevel * 50;
+      const dimGlow = ctx.createRadialGradient(x, y, 3, x, y, dimRadius);
+      dimGlow.addColorStop(0, `rgba(254, 240, 138, ${0.65 + visualLevel * 0.3})`);
+      dimGlow.addColorStop(0.45, `rgba(250, 204, 21, ${0.32 + visualLevel * 0.3})`);
+      dimGlow.addColorStop(1, "rgba(250, 204, 21, 0)");
+      ctx.fillStyle = dimGlow;
+      ctx.beginPath();
+      ctx.arc(x, y, dimRadius, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.save();
+      ctx.strokeStyle = `rgba(253, 224, 71, ${0.32 + visualLevel * 0.35})`;
+      ctx.lineWidth = 1.6;
+      const rayEnd = 25 + visualLevel * 12;
+      for (let a = 0; a < 8; a++) {
+        const ang = (Math.PI * 2 * a) / 8;
+        ctx.beginPath();
+        ctx.moveTo(x + Math.cos(ang) * 21, y + Math.sin(ang) * 21);
+        ctx.lineTo(x + Math.cos(ang) * rayEnd, y + Math.sin(ang) * rayEnd);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+  }
+
+  function drawBulbBody(x, y, brightnessRatio, broken, tag, pctLabel) {
+    ctx.beginPath();
+    ctx.arc(x, y, 18.5, 0, Math.PI * 2);
+    if (broken) {
+      ctx.fillStyle = "#1e293b";
+    } else if (brightnessRatio >= 0.95) {
+      ctx.fillStyle = "#ffffff";
+    } else if (brightnessRatio >= 0.2) {
+      ctx.fillStyle = "#fef08a";
+    } else if (brightnessRatio >= 0.1) {
+      ctx.fillStyle = "#fde047";
+    } else if (brightnessRatio > 0) {
+      ctx.fillStyle = "#facc15";
+    } else {
+      ctx.fillStyle = "#334155";
+    }
+    ctx.fill();
+
+    ctx.lineWidth = brightnessRatio >= 0.95 ? 3 : 2.2;
+    ctx.strokeStyle = broken ? "#ef4444" : (brightnessRatio >= 0.95 ? "#fef08a" : "#f59e0b");
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.moveTo(x - 7, y + 6);
+    ctx.lineTo(x - 3.5, y - 4);
+    if (!broken) ctx.lineTo(x + 3.5, y - 4);
+    ctx.lineTo(x + 7, y + 6);
+    ctx.strokeStyle = broken ? "#64748b" : (brightnessRatio >= 0.95 ? "#f59e0b" : "#b45309");
+    ctx.lineWidth = 2.2;
+    ctx.stroke();
+
+    if (broken) {
+      ctx.strokeStyle = "#ef4444";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(x - 13, y - 13);
+      ctx.lineTo(x + 13, y + 13);
+      ctx.moveTo(x + 13, y - 13);
+      ctx.lineTo(x - 13, y + 13);
+      ctx.stroke();
+    }
+
+    if (pctLabel) {
+      const badgeW = 68;
+      ctx.fillStyle = broken ? "#475569" : (brightnessRatio >= 0.95 ? "#f59e0b" : "#ca8a04");
+      ctx.beginPath();
+      ctx.roundRect(x - badgeW / 2, y - 38, badgeW, 17, 8.5);
+      ctx.fill();
+      ctx.fillStyle = brightnessRatio >= 0.95 && !broken ? "#0f172a" : "#ffffff";
+      ctx.font = "bold 10.5px sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(pctLabel, x, y - 26);
+    }
+
+    if (tag) {
+      ctx.fillStyle = "#e2e8f0";
+      ctx.font = "bold 11.5px sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(tag, x, y + 34);
+    }
+  }
+
+  function drawMeterTag(x, y, text, color) {
+    if (!state.showMeters) return;
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.roundRect(x - 46, y - 11, 92, 22, 6);
+    ctx.fill();
+    ctx.fillStyle = "#fff";
+    ctx.font = "bold 10.5px sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText(text, x, y + 3.5);
+  }
+
+  function renderLabLoop() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    ctx.strokeStyle = "#334155";
+    ctx.setLineDash([6, 6]);
+    ctx.beginPath();
+    ctx.moveTo(370, 20);
+    ctx.lineTo(370, 400);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    ctx.fillStyle = "#fde047";
+    ctx.font = "bold 15px sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText("[기준 회로] 전구 1개 연결", 185, 32);
+
+    ctx.fillStyle = "#93c5fd";
+    ctx.fillText(
+      state.labMode === "series"
+        ? `[실험 회로] 전구 ${state.bulbCount}개 직렬연결`
+        : `[실험 회로] 전구 ${state.bulbCount}개 병렬연결`,
+      665, 32
+    );
+
+    const refPts = [[75, 130], [295, 130], [295, 330], [75, 330], [75, 130]];
+    ctx.strokeStyle = "#64748b";
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    refPts.forEach((p, idx) => idx === 0 ? ctx.moveTo(p[0], p[1]) : ctx.lineTo(p[0], p[1]));
+    ctx.stroke();
+
+    refParticles.forEach(p => {
+      p.t += 0.004;
+      const pt = getPointOnPath(refPts, p.t);
+      ctx.fillStyle = "#38bdf8";
+      ctx.beginPath();
+      ctx.arc(pt.x, pt.y, 4.5, 0, Math.PI * 2);
+      ctx.fill();
+    });
+
+    drawBattery(185, 330, "건전지 (3 V)");
+    drawBulbGlow(185, 130, 1.0, false);
+    drawBulbBody(185, 130, 1.0, false, "기준 전구", "밝기 100%");
+    drawMeterTag(185, 184, "3.0 V / 1.0 A", "#0284c7");
+    drawMeterTag(75, 230, "전체 1.0 A", "#0f766e");
+
+    const n = state.bulbCount;
+
+    if (state.labMode === "series") {
+      const sPts = [[435, 130], [905, 130], [905, 330], [435, 330], [435, 130]];
+      ctx.strokeStyle = "#64748b";
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      sPts.forEach((p, idx) => idx === 0 ? ctx.moveTo(p[0], p[1]) : ctx.lineTo(p[0], p[1]));
+      ctx.stroke();
+
+      const speed = state.bulbBroken ? 0 : (0.004 / n);
+      testParticlesMain.forEach(p => {
+        p.t += speed;
+        const pt = getPointOnPath(sPts, p.t);
+        ctx.fillStyle = state.bulbBroken ? "#475569" : "#38bdf8";
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, 4.5, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      drawBattery(670, 330, "건전지 (3 V)");
+
+      const bRatio = state.bulbBroken ? 0 : (1 / (n * n));
+      const pctNum = state.bulbBroken ? 0 : Math.round(100 / (n * n));
+      const vEach = (3.0 / n).toFixed(2);
+      const iEach = (1.0 / n).toFixed(2);
+
+      const startX = 485;
+      const endX = 855;
+      const bulbList = [];
+      for (let i = 0; i < n; i++) {
+        const bx = startX + ((endX - startX) / (n - 1)) * i;
+        const isThisBroken = state.bulbBroken && i === 0;
+        bulbList.push({
+          x: bx,
+          y: 130,
+          ratio: bRatio,
+          broken: isThisBroken,
+          tag: isThisBroken ? `전구 ${i + 1} (단선)` : `전구 ${i + 1}`,
+          pctLabel: `밝기 ${pctNum}%`
+        });
+      }
+
+      bulbList.forEach(b => drawBulbGlow(b.x, b.y, b.ratio, b.broken));
+      bulbList.forEach(b => {
+        drawBulbBody(b.x, b.y, b.ratio, b.broken, b.tag, b.pctLabel);
+        if (!state.bulbBroken) {
+          drawMeterTag(b.x, 184, `${vEach}V / ${iEach}A`, "#b45309");
+        }
+      });
+
+      if (!state.bulbBroken) {
+        drawMeterTag(435, 230, `전체 ${iEach} A`, "#dc2626");
+      } else {
+        drawMeterTag(435, 230, "전체 0 A", "#475569");
+      }
+    } else {
+      const topY = 72;
+      const botY = 264;
+      const midY = (topY + botY) / 2;
+      const branchYs = Array.from({ length: n }, (_, i) => topY + ((botY - topY) / (n - 1)) * i);
+
+      const mainLeft = [[635, 345], [425, 345], [425, midY], [510, midY]];
+      const mainRight = [[830, midY], [915, midY], [915, 345], [700, 345]];
+
+      ctx.strokeStyle = "#94a3b8";
+      ctx.lineWidth = 4.5;
+      [mainLeft, mainRight].forEach(path => {
+        ctx.beginPath();
+        path.forEach((p, idx) => idx === 0 ? ctx.moveTo(p[0], p[1]) : ctx.lineTo(p[0], p[1]));
+        ctx.stroke();
+      });
+
+      ctx.strokeStyle = "#64748b";
+      ctx.lineWidth = 3;
+      branchYs.forEach(by => {
+        ctx.beginPath();
+        ctx.moveTo(510, midY);
+        ctx.lineTo(510, by);
+        ctx.lineTo(830, by);
+        ctx.lineTo(830, midY);
+        ctx.stroke();
+      });
+
+      const activeBulbs = state.bulbBroken ? (n - 1) : n;
+      const mainSpeed = 0.004 * activeBulbs;
+      testParticlesMain.forEach((p, idx) => {
+        p.t += mainSpeed;
+        const path = idx % 2 === 0 ? mainLeft : mainRight;
+        const pt = getPointOnPath(path, p.t);
+        ctx.fillStyle = "#f43f5e";
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, 5, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      branchYs.forEach((by, idx) => {
+        const isThisBroken = state.bulbBroken && idx === 0;
+        const bPath = [[510, by], [830, by]];
+        branchParticlesPool[idx].forEach(p => {
+          if (!isThisBroken) p.t += 0.004;
+          const pt = getPointOnPath(bPath, p.t);
+          ctx.fillStyle = isThisBroken ? "#475569" : "#38bdf8";
+          ctx.beginPath();
+          ctx.arc(pt.x, pt.y, 4, 0, Math.PI * 2);
+          ctx.fill();
+        });
+      });
+
+      branchYs.forEach((by, idx) => {
+        const isThisBroken = state.bulbBroken && idx === 0;
+        drawBulbGlow(670, by, isThisBroken ? 0 : 1.0, isThisBroken);
+      });
+
+      branchYs.forEach((by, idx) => {
+        const isThisBroken = state.bulbBroken && idx === 0;
+        drawBulbBody(
+          670,
+          by,
+          isThisBroken ? 0 : 1.0,
+          isThisBroken,
+          "",
+          isThisBroken ? "단선(0%)" : "밝기 100%"
+        );
+        if (!isThisBroken) {
+          drawMeterTag(775, by, "3.0V / 1.0A", "#0284c7");
+        }
+      });
+
+      drawBattery(670, 345, "건전지 (3 V)");
+      drawMeterTag(425, 250, `전체 ${activeBulbs.toFixed(1)} A`, "#e11d48");
+    }
+
+    requestAnimationFrame(renderLabLoop);
+  }
+  renderLabLoop();
+
+  // ==================== STEP 4: FORMATIVE QUIZ (SCAFFOLDING HINTS ONLY) ====================
+  const coreQuestions = [
+    {
+      q: "1. 동일한 전구 2개를 직렬연결할 때, 전구 1개를 연결할 때와 비교한 설명으로 옳은 것은?",
+      opts: [
+        "① 회로의 전체 저항이 작아진다.",
+        "② 회로 전체에 흐르는 전류의 세기가 커진다.",
+        "③ 각 전구의 밝기가 더 밝아진다.",
+        "④ 각 전구의 밝기가 더 어두워진다.",
+        "⑤ 한 전구의 연결을 끊어도 나머지 전구는 켜져 있다."
+      ],
+      ans: 3,
+      correctMsg: "정답입니다! 직렬연결에서는 전체 저항이 2배로 커져 전류가 1/2배로 줄어들고 전압도 1/2배씩 나누어 걸리므로 각 전구가 어두워집니다(밝기 1/4).",
+      hint: "3단계 가상실험에서 '직렬연결'을 선택했을 때 각 전구의 전압, 전류, 밝기(%)가 기준 회로(전구 1개, 100%)와 비교해 어떻게 변했는지 떠올려 보세요."
+    },
+    {
+      q: "2. 동일한 전구 2개를 병렬연결할 때 나타나는 현상으로 옳지 않은 것은?",
+      opts: [
+        "① 각 전구의 밝기는 전구 1개를 연결할 때와 같다.",
+        "② 각 전구에는 건전지 전압과 같은 크기의 전압이 걸린다.",
+        "③ 회로 전체에 흐르는 전류의 세기는 전구 1개일 때보다 커진다.",
+        "④ 각 전구에 흐르는 전류의 세기는 전구 1개일 때보다 2배 커진다.",
+        "⑤ 전구 1개의 연결을 끊어도 나머지 전구는 꺼지지 않는다."
+      ],
+      ans: 3,
+      correctMsg: "정답입니다! 병렬연결에서 전체 저항이 1/2배로 작아져 전체 전류는 2배가 되지만, 갈림길에서 나뉘므로 각 전구에는 기준 회로와 같은 세기의 전류(1 A)가 흐릅니다.",
+      hint: "병렬연결에서 건전지(메인 도선)를 지나는 입자 속도와 갈림길(각 전구)을 통과하는 입자 속도를 구분해 보세요. 각 전구의 밝기가 100%로 기준과 같다면 각 전구에 흐르는 전류는 기준과 같을까요, 2배일까요?"
+    },
+    {
+      q: "3. 가정에서 사용하는 멀티탭에 여러 전기 기구를 꽂아 사용할 때, 각 기기의 연결 방법과 그 까닭을 옳게 짝지은 것은?",
+      opts: [
+        "① 직렬연결 - 모든 기기에 같은 전류가 흐르게 하기 위해",
+        "② 직렬연결 - 전체 저항을 크게 만들어 전기를 아끼기 위해",
+        "③ 병렬연결 - 각 기기에 같은 전압이 걸리고 따로 켜고 끄기 위해",
+        "④ 병렬연결 - 한 기기가 고장 나면 나머지 기기도 안전하게 끄기 위해",
+        "⑤ 병렬연결 - 전체 전류의 세기를 가장 작게 만들기 위해"
+      ],
+      ans: 2,
+      correctMsg: "정답입니다! 멀티탭은 병렬연결되어 있어 각 기기에 220 V가 동일하게 걸리고 독립적으로 켜고 끌 수 있습니다.",
+      hint: "1단계 도입 만화와 3단계 멀티탭 배선 미션을 떠올려 보세요. 거실에서 TV를 껐을 때 선풍기까지 같이 꺼지면 안 되겠지요? 그렇다면 어떤 연결 방식이어야 하고, 각 기기에는 어떤 특징이 나타날까요?"
+    },
+    {
+      q: "4. 동일한 전구 3개를 직렬로 연결한 회로에서 전구 1개의 연결을 끊었을 때 나머지 2개 전구의 변화는?",
+      opts: [
+        "① 두 전구 모두 꺼진다.",
+        "② 두 전구 모두 이전보다 더 밝아진다.",
+        "③ 두 전구 모두 밝기가 변하지 않는다.",
+        "④ 한 전구만 꺼지고 나머지 한 전구는 켜져 있다.",
+        "⑤ 두 전구가 깜빡이다가 더 밝아진다."
+      ],
+      ans: 0,
+      correctMsg: "정답입니다! 직렬연결은 전류가 흐르는 길이 하나뿐이므로 한 곳이라도 끊어지면 모든 전구가 꺼집니다.",
+      hint: "직렬연결은 전하 입자가 지나가는 도로가 '외길'입니다. 외길의 한가운데 다리가 끊어지면 다른 지점에 있는 차들도 계속 움직일 수 있을지 생각해 보세요."
+    },
+    {
+      q: "5. 전구 1개를 연결한 회로(가)와 동일한 전구 2개를 병렬연결한 회로(나)를 비교할 때, (가)보다 (나)에서 더 커지는 물리량은?",
+      opts: [
+        "① 전구 1개의 밝기",
+        "② 회로의 전체 저항",
+        "③ 회로 전체에 흐르는 전류의 세기",
+        "④ 전구 1개에 걸리는 전압의 크기",
+        "⑤ 전구 1개에 흐르는 전류의 세기"
+      ],
+      ans: 2,
+      correctMsg: "정답입니다! 병렬연결하면 전체 저항이 1/2배로 작아지면서 건전지에서 나오는 회로 전체의 전류 세기가 2배로 커집니다.",
+      hint: "병렬연결에서는 각 전구의 전압, 전류, 밝기가 모두 전구 1개일 때(가)와 변함없이 '같습니다'. 그렇다면 두 갈래 길이 합쳐지는 메인 도선(건전지 출구) 쪽에서 더 커지는 값은 무엇일까요?"
+    }
+  ];
+
+  // 정량 계산 없는 교육과정 기반 심화 추가문제 2문항
+  const bonusQuestions = [
+    {
+      q: "[심화 1] 전압이 일정한 건전지에 동일한 전구 2개를 병렬연결한 회로에, 같은 전구 1개를 추가로 병렬연결하여 총 3개가 되도록 하였다. 전구 2개일 때와 비교하여 (가) 회로 전체에 흐르는 전류의 세기와 (나) 각 개별 전구에 흐르는 전류의 세기는 어떻게 변하는가?",
+      opts: [
+        "① (가) 커진다 / (나) 커진다",
+        "② (가) 커진다 / (나) 변하지 않고 같다",
+        "③ (가) 변하지 않고 같다 / (나) 작아진다",
+        "④ (가) 작아진다 / (나) 변하지 않고 같다",
+        "⑤ (가) 작아진다 / (나) 작아진다"
+      ],
+      ans: 1,
+      correctMsg: "정답입니다! 병렬연결에서 전구를 2개에서 3개로 늘리면 전류가 지나갈 갈림길이 하나 더 생겨 전체 저항이 더 작아지므로 (가) 회로 전체 전류는 커집니다. 반면 각 전구에는 여전히 건전지 전압이 그대로 걸리므로 (나) 각 개별 전구에 흐르는 전류의 세기는 변하지 않고 같습니다.",
+      hint: "3단계 가상실험에서 '병렬연결'을 선택한 뒤 '전구 추가 +' 버튼을 눌러 전구를 2개에서 3개로 늘려 보세요. 건전지 출구(전체 전류)의 입자 속도와 각 전구 칸의 전류 수치가 각각 어떻게 달라졌는지 비교해 보세요!"
+    },
+    {
+      q: "[심화 2] 전압이 일정한 건전지에 동일한 전구 2개를 직렬연결한 회로에, 같은 전구 1개를 추가로 직렬연결하여 총 3개가 되도록 하였다. 전구 2개일 때와 비교하여 (가) 회로 전체에 흐르는 전류의 세기와 (나) 각 개별 전구에 흐르는 전류의 세기는 어떻게 변하는가?",
+      opts: [
+        "① (가) 커진다 / (나) 커진다",
+        "② (가) 변하지 않고 같다 / (나) 작아진다",
+        "③ (가) 작아진다 / (나) 변하지 않고 같다",
+        "④ (가) 작아진다 / (나) 작아진다",
+        "⑤ (가) 커진다 / (나) 변하지 않고 같다"
+      ],
+      ans: 3,
+      correctMsg: "정답입니다! 직렬연결에서 전구를 2개에서 3개로 늘리면 좁은 통로가 더 길어져 전체 저항이 더 커지므로 (가) 회로 전체 전류가 작아집니다. 또한 직렬연결은 외길이므로 각 개별 전구에도 그 작아진 전체 전류가 그대로 흘러 (나) 각 개별 전구에 흐르는 전류의 세기 역시 작아집니다.",
+      hint: "직렬연결은 전류가 흐르는 길이 하나뿐인 '외길'입니다. 전구를 하나 더 이어 붙이면 전체 저항이 더 커져서 회로 전체 전류가 어떻게 될지, 그리고 외길을 지나는 각 전구의 전류는 전체 전류와 같을지 다를지 생각해 보세요!"
+    }
+  ];
+
+  function renderQuizList(list, containerId, prefix) {
+    const box = document.getElementById(containerId);
+    box.innerHTML = list.map((item, idx) => `
+      <div class="quiz-item">
+        <div class="quiz-q">${item.q}</div>
+        <div class="quiz-opts">
+          ${item.opts.map((opt, oIdx) => `
+            <label class="quiz-opt">
+              <input type="radio" name="${prefix}_${idx}" value="${oIdx}">
+              <span>${opt}</span>
+            </label>
+          `).join("")}
+        </div>
+        <div id="${prefix}_exp_${idx}" class="quiz-explain hidden"></div>
+      </div>
+    `).join("");
+  }
+  renderQuizList(coreQuestions, "core-quiz-container", "core");
+  renderQuizList(bonusQuestions, "bonus-quiz-container", "bonus");
+
+  function gradeCoreQuiz() {
+    const selectedAnswers = [];
+    for (let i = 0; i < coreQuestions.length; i++) {
+      const checked = document.querySelector(`input[name="core_${i}"]:checked`);
+      if (!checked) {
+        alert(`${i + 1}번 문항의 답을 선택해 주세요.`);
+        return;
+      }
+      selectedAnswers.push(Number(checked.value));
+    }
+
+    let correctCount = 0;
+    for (let i = 0; i < coreQuestions.length; i++) {
+      const userAns = selectedAnswers[i];
+      const expEl = document.getElementById(`core_exp_${i}`);
+      expEl.classList.remove("hidden", "correct", "wrong");
+      if (userAns === coreQuestions[i].ans) {
+        correctCount++;
+        expEl.classList.add("correct");
+        expEl.innerHTML = `<strong>[정답]</strong> ${coreQuestions[i].correctMsg}`;
+      } else {
+        expEl.classList.add("wrong");
+        expEl.innerHTML = `<strong>[다시 생각해 보기 · 힌트]</strong> ${coreQuestions[i].hint}`;
+      }
+    }
+
+    const currentScore = correctCount * 20;
+
+    if (!state.initialQuizGraded) {
+      state.initialQuizGraded = true;
+      state.initialScoreNum = currentScore;
+      state.initialAnswers = selectedAnswers.map(v => v + 1);
+    }
+
+    const badge = document.getElementById("core-score-badge");
+    if (currentScore === 100) {
+      state.finalPassed = true;
+      badge.style.color = "#16a34a";
+      badge.textContent = `최초 점수: ${state.initialScoreNum}점 → 최종 통과(100점)! 5단계 이동 버튼을 눌러 주세요.`;
+      document.getElementById("btn-to-step5").disabled = false;
+      unlockStep(5);
+    } else {
+      badge.style.color = "#dc2626";
+      badge.textContent = `최초 점수: ${state.initialScoreNum}점 / 현재 점수: ${currentScore}점 (힌트를 보고 틀린 문항을 고쳐 100점을 달성하세요!)`;
+    }
+  }
+
+  // ==================== STEP 4 -> STEP 5 BONUS POPUP GATE ====================
+  function handleStep4NextClick() {
+    if (state.isAdmin || state.bonusDecisionMade) {
+      state.bonusDecisionMade = true;
+      goStep(5);
+      return;
+    }
+    document.getElementById("bonus-prompt-phase").classList.remove("hidden");
+    document.getElementById("bonus-quiz-phase").classList.add("hidden");
+    document.getElementById("bonus-modal").classList.remove("hidden");
+  }
+
+  function skipBonusAndGoStep5() {
+    state.bonusDecisionMade = true;
+    state.bonusAttempted = false;
+    document.getElementById("bonus-modal").classList.add("hidden");
+    goStep(5);
+  }
+
+  function startBonusQuizPhase() {
+    state.bonusDecisionMade = true;
+    state.bonusAttempted = true;
+    document.getElementById("bonus-prompt-phase").classList.add("hidden");
+    document.getElementById("bonus-quiz-phase").classList.remove("hidden");
+  }
+
+  function gradeBonusQuiz() {
+    let correct = 0;
+    for (let i = 0; i < bonusQuestions.length; i++) {
+      const checked = document.querySelector(`input[name="bonus_${i}"]:checked`);
+      if (!checked) {
+        alert(`심화 ${i + 1}번 문항을 선택해 주세요.`);
+        return;
+      }
+      const userAns = Number(checked.value);
+      const expEl = document.getElementById(`bonus_exp_${i}`);
+      expEl.classList.remove("hidden", "correct", "wrong");
+      if (userAns === bonusQuestions[i].ans) {
+        correct++;
+        expEl.classList.add("correct");
+        expEl.innerHTML = `<strong>[정답]</strong> ${bonusQuestions[i].correctMsg}`;
+      } else {
+        expEl.classList.add("wrong");
+        expEl.innerHTML = `<strong>[다시 생각해 보기 · 힌트]</strong> ${bonusQuestions[i].hint}`;
+      }
+    }
+
+    if (!state.bonusInitialGraded) {
+      state.bonusInitialGraded = true;
+      state.bonusInitialCorrectCount = correct;
+    }
+
+    const resEl = document.getElementById("bonus-modal-result");
+    if (correct === bonusQuestions.length) {
+      state.bonusCompleted = true;
+      document.querySelectorAll('#bonus-quiz-container input[type="radio"]').forEach(el => el.disabled = true);
+      document.getElementById("btn-grade-bonus").classList.add("hidden");
+      document.getElementById("btn-go-step5-after-bonus").classList.remove("hidden");
+      document.getElementById("btn-close-bonus-top").classList.remove("hidden");
+
+      resEl.style.color = "#16a34a";
+      resEl.textContent = `모두 정답입니다! (최초 채점 기준 기록: ${state.bonusInitialCorrectCount}/2정답 · 상점 ${state.bonusInitialCorrectCount}점)`;
+    } else {
+      resEl.style.color = "#dc2626";
+      resEl.textContent = `현재 ${correct}/2개 정답 (최초 기록: 상점 ${state.bonusInitialCorrectCount}점) — 힌트를 보고 틀린 문제를 다시 풀어 모두 맞혀야 5단계로 이동합니다!`;
+    }
+  }
+
+  function finishBonusAndGoStep5() {
+    if (!state.bonusCompleted && !state.isAdmin) return;
+    document.getElementById("bonus-modal").classList.add("hidden");
+    goStep(5);
+  }
+
+  // ==================== STEP 5: CLOZE & SUBMIT ====================
+  const clozeAnswers = {
+    "cloze-1": "커져서",
+    "cloze-2": "어두워진다",
+    "cloze-3": "모두꺼진다",
+    "cloze-4": "전압의크기",
+    "cloze-5": "같다",
+    "cloze-6": "커진다"
+  };
+
+  function validateStep5() {
+    const keys = Object.keys(clozeAnswers);
+    let allFilled = true;
+    let correctCnt = 0;
+
+    keys.forEach(id => {
+      const val = document.getElementById(id).value;
+      if (!val) allFilled = false;
+      if (val === clozeAnswers[id]) correctCnt++;
+    });
+
+    state.clozeCorrectCount = correctCnt;
+    const fb = document.getElementById("cloze-feedback");
+    if (allFilled) {
+      if (correctCnt === 6) {
+        fb.style.color = "#16a34a";
+        fb.textContent = "완벽합니다! 핵심정리 6개 빈칸을 모두 정확히 채웠습니다.";
+      } else {
+        fb.style.color = "#d97706";
+        fb.textContent = `현재 6개 중 ${correctCnt}개 맞았습니다. 2단계 비교표를 다시 참고해 모두 맞혀 보세요!`;
+      }
+    } else {
+      fb.textContent = "";
+    }
+
+    const qText = document.getElementById("student-question").value.trim();
+    const canSubmit = allFilled && correctCnt === 6 && qText.length > 0;
+    document.getElementById("btn-submit-sheet").disabled = !canSubmit;
+  }
+
+  async function submitToGoogleSheet() {
+    const btn = document.getElementById("btn-submit-sheet");
+    const statusEl = document.getElementById("submit-status");
+    const qText = document.getElementById("student-question").value.trim();
+
+    const bonusStr = state.bonusAttempted
+      ? `응시(${state.bonusInitialCorrectCount}/2정답 · 상점${state.bonusInitialCorrectCount}점)`
+      : "미응시";
+
+    const payload = {
+      action: "submit",
+      ban: state.ban,
+      bunho: state.bunho,
+      initialScore: state.initialScoreNum !== null ? `${state.initialScoreNum}점` : "100점",
+      finalPass: state.finalPassed || state.isAdmin ? "통과(100점)" : "미통과",
+      bonusResult: bonusStr,
+      summaryComplete: state.clozeCorrectCount === 6 ? "완료" : `${state.clozeCorrectCount}/6`,
+      question: qText,
+      initialAnswers: state.initialAnswers.length ? state.initialAnswers : [4, 4, 3, 1, 3],
+      experimentSummary: `미션4종완료 / 전구최대${state.bulbCount}개탐구 / 멀티탭:${state.multitapSolved ? "성공" : "미완료"}`
+    };
+
+    if (!SCRIPT_URL) {
+      statusEl.style.color = "#d97706";
+      statusEl.innerHTML = "현재 테스트 모드(SCRIPT_URL 미설정)입니다. 화면상 제출 데이터 검증이 완료되었습니다!<br><small>교사 안내에 따라 Apps Script URL을 연결하면 구글 시트로 자동 저장됩니다.</small>";
+      return;
+    }
+
+    btn.disabled = true;
+    btn.textContent = "제출 중입니다...";
+    statusEl.textContent = "";
+
+    try {
+      const res = await fetch(SCRIPT_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(payload)
+      });
+      const result = await res.json();
+      if (result.status === "success") {
+        btn.textContent = "제출 완료!";
+        statusEl.style.color = "#16a34a";
+        statusEl.textContent = `제출이 완료되었습니다! (${state.ban} ${state.bunho}번 · ${result.timestamp})`;
+      } else {
+        throw new Error(result.message || "서버 오류");
+      }
+    } catch (err) {
+      btn.disabled = false;
+      btn.textContent = "구글 시트로 결과 제출하기";
+      statusEl.style.color = "#dc2626";
+      statusEl.textContent = "제출 중 오류가 발생했습니다. 인터넷 연결을 확인하고 다시 눌러 주세요.";
+    }
+  }
+
+  // ==================== TEACHER FULL-PAGE DASHBOARD ====================
+  const SAMPLE_ROWS = [
+    { "제출시각": "2026-12-12 10:45:45", "반": "7반", "번호": 1, "최초점수": "60점", "최종통과": "통과(100점)", "심화추가문제": "응시(2/2정답 · 상점2점)", "핵심정리": "완료", "궁금한점": "병렬연결일 때 전구를 10개 연결해도 밝기가 똑같나요?", "문항별최초답안": "[2,4,3,3,2]" },
+    { "제출시각": "2026-12-12 10:48:53", "반": "7반", "번호": 2, "최초점수": "80점", "최종통과": "통과(100점)", "심화추가문제": "응시(2/2정답 · 상점2점)", "핵심정리": "완료", "궁금한점": "전체 전류랑 각 전구 전류가 헷갈렸는데 입자 속도로 보니까 이해돼요", "문항별최초답안": "[4,4,3,1,2]" },
+    { "제출시각": "2026-12-12 10:42:32", "반": "7반", "번호": 5, "최초점수": "80점", "최종통과": "통과(100점)", "심화추가문제": "응시(1/2정답 · 상점1점)", "핵심정리": "완료", "궁금한점": "없다", "문항별최초답안": "[4,4,3,3,3]" },
+    { "제출시각": "2026-12-12 10:44:56", "반": "7반", "번호": 6, "최초점수": "100점", "최종통과": "통과(100점)", "심화추가문제": "응시(2/2정답 · 상점2점)", "핵심정리": "완료", "궁금한점": "없다", "문항별최초답안": "[4,4,3,1,3]" },
+    { "제출시각": "2026-12-12 10:44:20", "반": "7반", "번호": 7, "최초점수": "80점", "최종통과": "통과(100점)", "심화추가문제": "미응시", "핵심정리": "완료", "궁금한점": "없다", "문항별최초답안": "[4,4,3,1,2]" }
+  ];
+
+  function openDashboard() {
+    document.getElementById("login-view").classList.add("hidden");
+    document.getElementById("app-view").classList.add("hidden");
+    document.getElementById("dashboard-view").classList.remove("hidden");
+    fetchDashboardData();
+  }
+
+  function closeDashboard() {
+    document.getElementById("dashboard-view").classList.add("hidden");
+    if (state.ban) document.getElementById("app-view").classList.remove("hidden");
+    else document.getElementById("login-view").classList.remove("hidden");
+  }
+
+  function toggleSampleData() {
+    state.useSampleData = !state.useSampleData;
+    const btn = document.getElementById("btn-sample-toggle");
+    btn.style.background = state.useSampleData ? "#dbeafe" : "#f1f5f9";
+    btn.style.color = state.useSampleData ? "#1d4ed8" : "#0f172a";
+    if (state.useSampleData) {
+      state.dashboardRows = [...SAMPLE_ROWS];
+      document.getElementById("stat-sync").textContent = "샘플 미리보기";
+      renderDashboardAll();
+    } else {
+      fetchDashboardData();
+    }
+  }
+
+  async function fetchDashboardData() {
+    const syncEl = document.getElementById("stat-sync");
+    if (!SCRIPT_URL) {
+      state.useSampleData = true;
+      state.dashboardRows = [...SAMPLE_ROWS];
+      syncEl.textContent = "샘플 모드 (URL 미설정)";
+      renderDashboardAll();
+      return;
+    }
+
+    state.useSampleData = false;
+    syncEl.textContent = "불러오는 중...";
+    try {
+      const res = await fetch(SCRIPT_URL);
+      const data = await res.json();
+      state.dashboardRows = Array.isArray(data) ? data : [];
+      syncEl.textContent = "구글 시트 연동됨";
+      renderDashboardAll();
+    } catch (e) {
+      syncEl.textContent = "연동 오류 (권한 확인)";
+    }
+  }
+
+  function onBanFilterChange() {
+    const ban = document.getElementById("dash-ban-filter").value;
+    const delClassBtn = document.getElementById("btn-del-class");
+    const missArea = document.getElementById("missing-config-area");
+    const guideText = document.getElementById("missing-guide-text");
+
+    if (ban === "ALL") {
+      delClassBtn.classList.add("hidden");
+      missArea.classList.add("hidden");
+      guideText.classList.remove("hidden");
+    } else {
+      delClassBtn.classList.remove("hidden");
+      delClassBtn.textContent = `${ban} 데이터 전체 삭제`;
+      missArea.classList.remove("hidden");
+      guideText.classList.add("hidden");
+
+      const saved = JSON.parse(localStorage.getItem(`resistor_meta_${ban}`) || '{"max":26,"absent":""}');
+      document.getElementById("class-max-num").value = saved.max || 26;
+      document.getElementById("class-absent-nums").value = saved.absent || "";
+    }
+    renderDashboardAll();
+  }
+
+  function saveClassMeta() {
+    const ban = document.getElementById("dash-ban-filter").value;
+    if (ban === "ALL") return;
+    const max = Number(document.getElementById("class-max-num").value) || 26;
+    const absent = document.getElementById("class-absent-nums").value;
+    localStorage.setItem(`resistor_meta_${ban}`, JSON.stringify({ max, absent }));
+    renderMissingStudents();
+  }
+
+  function getFilteredRows() {
+    const filterBan = document.getElementById("dash-ban-filter").value;
+    const sortBy = document.getElementById("dash-sort").value;
+    let rows = [...state.dashboardRows];
+
+    if (filterBan !== "ALL") {
+      rows = rows.filter(r => String(r["반"]).trim() === filterBan);
+    }
+
+    if (sortBy === "number") {
+      rows.sort((a, b) => {
+        if (String(a["반"]) !== String(b["반"])) {
+          return String(a["반"]).localeCompare(String(b["반"]), "ko", { numeric: true });
+        }
+        return Number(a["번호"]) - Number(b["번호"]);
+      });
+    } else {
+      rows.sort((a, b) => String(b["제출시각"]).localeCompare(String(a["제출시각"])));
+    }
+    return rows;
+  }
+
+  function renderDashboardAll() {
+    renderDashboardStatsAndItems();
+    renderMissingStudents();
+    renderDashboardTable();
+  }
+
+  function renderDashboardStatsAndItems() {
+    const rows = getFilteredRows();
+
+    document.getElementById("stat-count").textContent = `${rows.length}명`;
+
+    let sumScore = 0, scoreCnt = 0, questionCnt = 0;
+    rows.forEach(r => {
+      const m = String(r["최초점수"] || "").match(/(\d+)/);
+      if (m) { sumScore += Number(m[1]); scoreCnt++; }
+      const q = String(r["궁금한점"] || "").trim();
+      if (q && q !== "없다" && q !== "없음" && q !== "없습니다" && q !== "없습니다.") {
+        questionCnt++;
+      }
+    });
+    document.getElementById("stat-avg").textContent = scoreCnt ? `${Math.round(sumScore / scoreCnt)}점` : "-";
+    document.getElementById("stat-questions").textContent = `${questionCnt}명`;
+
+    const grid = document.getElementById("item-analysis-grid");
+    const total = rows.length;
+
+    grid.innerHTML = coreQuestions.map((qObj, idx) => {
+      const correctChoice = qObj.ans + 1;
+      let correctPeople = 0;
+      const wrongChoiceCounts = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 };
+
+      rows.forEach(r => {
+        let arr = [];
+        try {
+          arr = typeof r["문항별최초답안"] === "string" ? JSON.parse(r["문항별최초답안"]) : (r["문항별최초답안"] || []);
+        } catch (e) {}
+        const chosen = Number(arr[idx]);
+        if (chosen === correctChoice) {
+          correctPeople++;
+        } else if (chosen >= 1 && chosen <= 5) {
+          wrongChoiceCounts[chosen]++;
+        }
+      });
+
+      const pct = total ? Math.round((correctPeople / total) * 100) : 0;
+      const barColor = pct >= 70 ? "#16a34a" : "#dc2626";
+
+      let topWrongChoice = 0, topWrongCount = 0;
+      for (let c = 1; c <= 5; c++) {
+        if (wrongChoiceCounts[c] > topWrongCount) {
+          topWrongCount = wrongChoiceCounts[c];
+          topWrongChoice = c;
+        }
+      }
+      const wrongText = topWrongCount > 0 ? `${topWrongChoice}번 보기 (${topWrongCount}명)` : "오답 없음";
+
+      return `
+        <div class="item-stat-card">
+          <div class="item-stat-top">
+            <span>${idx + 1}번 문항</span>
+            <span style="color:${barColor};">${total ? pct + "%" : "-"}</span>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" style="width:${pct}%; background:${barColor};"></div>
+          </div>
+          <div class="item-stat-sub">최다 오답: <strong>${wrongText}</strong></div>
+        </div>
+      `;
+    }).join("");
+  }
+
+  function renderMissingStudents() {
+    const ban = document.getElementById("dash-ban-filter").value;
+    if (ban === "ALL") return;
+
+    const maxNum = Number(document.getElementById("class-max-num").value) || 26;
+    const absentRaw = document.getElementById("class-absent-nums").value;
+    const absentSet = new Set(
+      absentRaw.split(/[\s,]+/).map(s => Number(s.trim())).filter(n => n > 0)
+    );
+
+    const submittedSet = new Set(
+      state.dashboardRows
+        .filter(r => String(r["반"]).trim() === ban)
+        .map(r => Number(r["번호"]))
+    );
+
+    const missing = [];
+    for (let n = 1; n <= maxNum; n++) {
+      if (!absentSet.has(n) && !submittedSet.has(n)) {
+        missing.push(n);
+      }
+    }
+
+    document.getElementById("missing-summary-count").textContent = `미제출 ${missing.length}명`;
+    const listEl = document.getElementById("missing-badge-list");
+    if (!missing.length) {
+      listEl.innerHTML = `<span style="color:#16a34a; font-weight:700; font-size:0.88rem;">🎉 결석생을 제외한 모든 학생이 제출을 완료했습니다!</span>`;
+    } else {
+      listEl.innerHTML = missing.map(n => `<span class="miss-num">${n}번</span>`).join("");
+    }
+  }
+
+  function renderDashboardTable() {
+    const rows = getFilteredRows();
+    const tbody = document.getElementById("dash-tbody");
+
+    if (!rows.length) {
+      tbody.innerHTML = `<tr><td colspan="9" style="text-align:center; padding:28px; color:#64748b;">조건에 해당하는 제출 내역이 없습니다.</td></tr>`;
+      return;
+    }
+
+    tbody.innerHTML = rows.map(r => {
+      const bonusStr = String(r["심화추가문제"] || "미응시");
+      let bonusBadgeClass = "badge-bonus-gray";
+      if (bonusStr.includes("2/2")) bonusBadgeClass = "badge-bonus-blue";
+      else if (bonusStr.includes("1/2") || bonusStr.includes("0/2")) bonusBadgeClass = "badge-bonus-amber";
+
+      const banEsc = escapeHtml(r["반"]);
+      const bunhoEsc = escapeHtml(r["번호"]);
+      const timeEsc = escapeHtml(r["제출시각"]);
+
+      return `
+        <tr>
+          <td><strong>${banEsc}</strong></td>
+          <td>${bunhoEsc}번</td>
+          <td><strong>${escapeHtml(r["최초점수"])}</strong></td>
+          <td><span class="badge-pass">${escapeHtml(r["최종통과"])}</span></td>
+          <td><span class="${bonusBadgeClass}">${escapeHtml(bonusStr)}</span></td>
+          <td>${escapeHtml(r["핵심정리"])}</td>
+          <td style="max-width:260px; word-break:break-word;">${escapeHtml(r["궁금한점"])}</td>
+          <td style="font-size:0.82rem; color:#475569;">${timeEsc}</td>
+          <td>
+            <button type="button" class="btn-del-row" onclick="deleteSingleStudent('${banEsc}', '${bunhoEsc}', '${timeEsc}')">삭제</button>
+          </td>
+        </tr>
+      `;
+    }).join("");
+  }
+
+  // ==================== DELETE FUNCTIONS ====================
+  async function deleteAllData() {
+    if (!confirm("⚠️ 정말로 [모든 반]의 제출 데이터를 전체 삭제하시겠습니까?\n삭제 후에는 복구할 수 없습니다.")) return;
+    if (!confirm("마지막 확인: 구글 시트의 모든 학생 기록을 초기화합니다. 계속할까요?")) return;
+
+    if (!SCRIPT_URL || state.useSampleData) {
+      state.dashboardRows = [];
+      renderDashboardAll();
+      alert("현재 화면의 모든 데이터가 삭제되었습니다.");
+      return;
+    }
+
+    try {
+      const res = await fetch(SCRIPT_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({ action: "deleteAll" })
+      });
+      const result = await res.json();
+      if (result.status === "success") {
+        alert("모든 반 데이터가 삭제되었습니다.");
+        fetchDashboardData();
+      }
+    } catch (e) {
+      alert("삭제 요청 중 오류가 발생했습니다.");
+    }
+  }
+
+  async function deleteClassData() {
+    const ban = document.getElementById("dash-ban-filter").value;
+    if (ban === "ALL") return;
+    if (!confirm(`⚠️ [${ban}]의 제출 데이터를 모두 삭제하시겠습니까?`)) return;
+
+    if (!SCRIPT_URL || state.useSampleData) {
+      state.dashboardRows = state.dashboardRows.filter(r => String(r["반"]).trim() !== ban);
+      renderDashboardAll();
+      alert(`${ban} 데이터가 삭제되었습니다.`);
+      return;
+    }
+
+    try {
+      const res = await fetch(SCRIPT_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({ action: "deleteClass", ban })
+      });
+      const result = await res.json();
+      if (result.status === "success") {
+        alert(`${ban} 데이터가 삭제되었습니다.`);
+        fetchDashboardData();
+      }
+    } catch (e) {
+      alert("반별 삭제 요청 중 오류가 발생했습니다.");
+    }
+  }
+
+  async function deleteSingleStudent(ban, bunho, timestamp) {
+    if (!confirm(`[${ban} ${bunho}번] 학생의 제출 데이터를 삭제하시겠습니까?`)) return;
+
+    if (!SCRIPT_URL || state.useSampleData) {
+      state.dashboardRows = state.dashboardRows.filter(
+        r => !(String(r["반"]).trim() === ban && String(r["번호"]).trim() === bunho && String(r["제출시각"]).trim() === timestamp)
+      );
+      renderDashboardAll();
+      return;
+    }
+
+    try {
+      const res = await fetch(SCRIPT_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({ action: "deleteOne", ban, bunho, timestamp })
+      });
+      const result = await res.json();
+      if (result.status === "success") {
+        fetchDashboardData();
+      }
+    } catch (e) {
+      alert("개별 삭제 중 오류가 발생했습니다.");
+    }
+  }
+
+  function exportDashboardCSV() {
+    const rows = getFilteredRows();
+    if (!rows.length) { alert("내보낼 데이터가 없습니다."); return; }
+    const headers = ["제출시각", "반", "번호", "최초점수", "최종통과", "심화추가문제", "핵심정리", "궁금한점"];
+    const csvLines = [headers.join(",")];
+    rows.forEach(r => {
+      const line = headers.map(h => `"${String(r[h] ?? "").replace(/"/g, '""')}"`).join(",");
+      csvLines.push(line);
+    });
+    const blob = new Blob(["\uFEFF" + csvLines.join("\n")], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `저항의연결_학습현황_${new Date().toISOString().slice(0,10)}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  function escapeHtml(v) {
+    return String(v ?? "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+</script>
+</body>
+</html>
